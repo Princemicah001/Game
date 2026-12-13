@@ -40,7 +40,7 @@ Open `http://localhost:8080`. A static host such as GitHub Pages can serve the s
 | Special projectile | Numpad 0 (or number row 0) |
 | Guard | Enter |
 
-`Esc` pauses/resumes. `R` restarts the match. Mobile devices display touch movement and combat controls in landscape orientation; the fullscreen control is available in the top bar.
+`Esc` pauses/resumes. `R` restarts the match. Mobile devices display touch movement and combat controls in landscape orientation for Arcade mode. Local Versus uses both keyboard layouts; the fullscreen control is available in the top bar.
 
 ## Gameplay systems
 
