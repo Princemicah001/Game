@@ -57,6 +57,7 @@ Open `http://localhost:8080`. A static host such as GitHub Pages can serve the s
 - `FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/` — Player 2 animation sheets.
 - `Free Pixel Art Forest/Preview/Background.png` — The Wilds stage.
 - `Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/` — Frostfall stage layers.
+- `Freebuttons/Freebuttons/` — pixel button states, menu indicators, and mobile control textures.
 
 The rest of the repository's asset packs are preserved and untouched. Missing or unsupported optional sprite sheets fall back to a simple drawn fighter so the game loop remains functional.
 
