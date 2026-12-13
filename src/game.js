@@ -1473,17 +1473,19 @@
           player.lastTapTime = now;
         }
       }
-      if (!player.grounded) {
-        player.vx = approach(player.vx, direction * runSpeed * 0.86, 650 * dt);
-      } else if (crouching) {
-        player.vx = approach(player.vx, direction * runSpeed * 0.28, 850 * dt);
-        player.state = "crouch";
-      } else {
-        player.vx = approach(player.vx, direction * runSpeed, 1500 * dt);
-        player.state = direction !== 0 ? "run" : "idle";
+      if (player.dashTimer <= 0) {
+        if (!player.grounded) {
+          player.vx = approach(player.vx, direction * runSpeed * 0.86, 650 * dt);
+        } else if (crouching) {
+          player.vx = approach(player.vx, direction * runSpeed * 0.28, 850 * dt);
+          player.state = "crouch";
+        } else {
+          player.vx = approach(player.vx, direction * runSpeed, 1500 * dt);
+          player.state = direction !== 0 ? "run" : "idle";
+        }
       }
 
-      if (player.bufferedAttack && startAttack(player, player.bufferedAttack)) {
+      if (player.dashTimer <= 0 && player.bufferedAttack && startAttack(player, player.bufferedAttack)) {
         player.bufferedAttack = null;
         player.attackBufferTimer = 0;
       }
