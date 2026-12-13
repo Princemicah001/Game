@@ -92,7 +92,7 @@
       previewCrop: { x: 24, y: 20, w: 72, h: 54 },
       health: 100, speed: 1.0, power: 1.08, defense: 1.0,
       stats: { power: 78, guard: 66, speed: 65 },
-      animations: { idle: "idle", run: "run", jump: "jump", crouch: "crouch", light: "light", heavy: "heavy", kick: "kick", special: "special", hurt: "hurt", death: "death", block: "idle" },
+      animations: { idle: "idle", run: "run", jump: "jump", crouch: "crouch", light: "light", heavy: "heavy", kick: "kick", special: "special", hurt: "hurt", death: "death", block: "idle", dash: "dash", roll: "roll", fall: "fall", crouchAttack: "crouchAttack" },
       files: {
         idle: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Idle.png",
         run: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Run.png",
@@ -102,6 +102,10 @@
         heavy: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Attack2.png",
         kick: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_AttackCombo.png",
         special: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_AttackComboNoMovement.png",
+        dash: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Dash.png",
+        roll: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Roll.png",
+        fall: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Fall.png",
+        crouchAttack: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_CrouchAttack.png",
         hurt: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Hit.png",
         death: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Death.png"
       },
@@ -128,6 +132,10 @@
         heavy: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Attack2.png",
         kick: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_AttackCombo.png",
         special: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_AttackComboNoMovement.png",
+        dash: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Dash.png",
+        roll: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Roll.png",
+        fall: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Fall.png",
+        crouchAttack: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_CrouchAttack.png",
         hurt: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Hit.png",
         death: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Death.png"
       },
@@ -149,9 +157,9 @@
         idle: "Monsters_Creatures_Fantasy/Goblin/Idle.png",
         run: "Monsters_Creatures_Fantasy/Goblin/Run.png",
         light: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
-        heavy: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
-        kick: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
-        special: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
+        heavy: "Monster_Creatures_Fantasy(Version 1.2)/Goblin/Attack2.png",
+        kick: "Monster_Creatures_Fantasy(Version 1.3)/Goblin/Attack3.png",
+        special: "Monster_Creatures_Fantasy(Version 1.3)/Goblin/Bomb_sprite.png",
         hurt: "Monsters_Creatures_Fantasy/Goblin/Take Hit.png",
         death: "Monsters_Creatures_Fantasy/Goblin/Death.png"
       },
@@ -174,9 +182,9 @@
         idle: "Monsters_Creatures_Fantasy/Skeleton/Idle.png",
         run: "Monsters_Creatures_Fantasy/Skeleton/Walk.png",
         light: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
-        heavy: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
-        kick: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
-        special: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
+        heavy: "Monster_Creatures_Fantasy(Version 1.2)/Skeleton/Attack2.png",
+        kick: "Monster_Creatures_Fantasy(Version 1.3)/Skeleton/Attack3.png",
+        special: "Monster_Creatures_Fantasy(Version 1.3)/Skeleton/Sword_sprite.png",
         hurt: "Monsters_Creatures_Fantasy/Skeleton/Take Hit.png",
         death: "Monsters_Creatures_Fantasy/Skeleton/Death.png",
         block: "Monsters_Creatures_Fantasy/Skeleton/Shield.png"
@@ -224,9 +232,9 @@
 
 
   const ATTACKS = {
-    light: { label: "QUICK STRIKE", animation: "light", duration: 0.39, startup: 0.105, activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9, lift: 0 },
-    heavy: { label: "POWER BREAK", animation: "heavy", duration: 0.68, startup: 0.245, activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13, lift: 24 },
-    kick: { label: "SWEEP KICK", animation: "kick", duration: 0.59, startup: 0.205, activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12, lift: 0, low: true }
+    light: { label: "QUICK STRIKE", animation: "light", duration: 0.39, startup: 0.105, activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9, lift: 0, hitbox: { x: 26, y: -118, w: 78, h: 54 } },
+    heavy: { label: "POWER BREAK", animation: "heavy", duration: 0.68, startup: 0.245, activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13, lift: 24, hitbox: { x: 30, y: -132, w: 98, h: 76 } },
+    kick: { label: "SWEEP KICK", animation: "kick", duration: 0.59, startup: 0.205, activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12, lift: 0, low: true, hitbox: { x: 28, y: -76, w: 118, h: 58 } }
   };
 
   const DIFFICULTY = {
@@ -467,6 +475,9 @@
       freezeTimer: 0,
       poisonTimer: 0,
       poisonTick: 0,
+      dashCooldown: 0,
+      lastTapDirection: 0,
+      lastTapTime: -1,
       name: character.name,
       palette: character.palette
     };
@@ -655,6 +666,8 @@
     const animationMap = player.character.animations;
     if (player.state === "ko") return animationMap.death;
     if (player.state === "hurt") return animationMap.hurt;
+    if (player.state === "fall") return animationMap.fall || animationMap.hurt;
+    if (player.state === "dash") return animationMap.dash || animationMap.run;
     if (player.state === "attack" && player.attack) return player.attack.data.animation || animationMap.heavy;
     if (player.state === "block") return animationMap.block || animationMap.idle;
     if (player.state === "crouch") return animationMap.crouch || animationMap.idle;
@@ -831,6 +844,34 @@
     ctx.restore();
   }
 
+  const footPixelCache = new WeakMap();
+
+  function getFrameFootPixel(image, frame, fw, fh) {
+    let cache = footPixelCache.get(image);
+    if (!cache) { cache = new Map(); footPixelCache.set(image, cache); }
+    if (cache.has(frame)) return cache.get(frame);
+    const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
+    const sx = (frame % cols) * fw;
+    const sy = Math.floor(frame / cols) * fh;
+    let footY = fh - 1;
+    try {
+      const probe = document.createElement("canvas");
+      probe.width = fw; probe.height = fh;
+      const probeCtx = probe.getContext("2d", { willReadFrequently: true });
+      probeCtx.drawImage(image, sx, sy, fw, fh, 0, 0, fw, fh);
+      const pixels = probeCtx.getImageData(0, 0, fw, fh).data;
+      for (let y = fh - 1; y >= 0; y--) {
+        let found = false;
+        for (let x = 0; x < fw; x++) {
+          if (pixels[(y * fw + x) * 4 + 3] > 12) { found = true; break; }
+        }
+        if (found) { footY = y; break; }
+      }
+    } catch (_) { footY = fh - 1; }
+    cache.set(frame, footY);
+    return footY;
+  }
+
   function drawFighter(player) {
     drawShadow(player);
     const animation = getAnimation(player);
@@ -859,7 +900,8 @@
       ctx.shadowColor = player.attack.data.colour || player.palette;
       ctx.shadowBlur = 18;
     }
-    ctx.translate(player.x, player.y - dh * player.character.anchor);
+    const footY = getFrameFootPixel(image, frame, fw, fh);
+    ctx.translate(player.x, player.y - footY * scale);
     ctx.scale(player.facing, 1);
     ctx.drawImage(image, sx, sy, fw, fh, -dw / 2, 0, dw, dh);
     ctx.restore();
@@ -1133,13 +1175,13 @@
       defender.meter = clamp(defender.meter + 4, 0, 100);
       attacker.meter = clamp(attacker.meter + (data.meter || 0), 0, 100);
       defender.stun = Math.max(defender.stun, data.stun || 0.2);
-      defender.state = "hurt";
+      defender.state = data.lift > 0 ? "fall" : "hurt";
       defender.stateTime = 0;
       defender.attack = null;
       defender.blocking = false;
       defender.hurtFlash = 0.24;
       defender.vx = incomingDirection * (data.knock || 100);
-      if (data.lift > 0) defender.vy = -data.lift * 2.2;
+      if (data.lift > 0) { defender.vy = -data.lift * 2.2; defender.grounded = false; }
       if (data.slow) defender.freezeTimer = Math.max(defender.freezeTimer, data.slow);
       if (data.poison) {
         defender.poisonTimer = Math.max(defender.poisonTimer, data.poison);
@@ -1185,13 +1227,19 @@
     }
 
     if (!attack.hasHit && attack.elapsed >= data.startup && attack.elapsed <= data.activeEnd && !data.projectile) {
-      const dx = opponent.x - player.x;
-      const distance = Math.abs(dx);
-      const verticalDistance = Math.abs(opponent.y - player.y);
-      const inFront = data.type === "dash" || Math.sign(dx || attack.direction) === attack.direction;
-      // Standing strikes pass over a crouching fighter; low kicks are the counter.
-      const crouchEvadesHigh = opponent.state === "crouch" && !data.low;
-      if (inFront && !crouchEvadesHigh && distance <= data.reach && verticalDistance < 112 && opponent.y - player.y > -90) {
+      const hit = data.hitbox || { x: 24, y: -112, w: data.reach - 20, h: 62 };
+      const hitLeft = attack.direction > 0 ? player.x + hit.x : player.x - hit.x - hit.w;
+      const hitTop = player.y + hit.y;
+      const hitRight = hitLeft + hit.w;
+      const hitBottom = hitTop + hit.h;
+      const defenderHeight = opponent.state === "crouch" ? 78 : 132;
+      const hurtLeft = opponent.x - 27;
+      const hurtRight = opponent.x + 27;
+      const hurtTop = opponent.y - defenderHeight;
+      const hurtBottom = opponent.y - 6;
+      const overlaps = hitLeft < hurtRight && hitRight > hurtLeft && hitTop < hurtBottom && hitBottom > hurtTop;
+      const crouchEvadesHigh = opponent.state === "crouch" && !data.low && hitBottom < opponent.y - 78;
+      if (overlaps && !crouchEvadesHigh) {
         attack.hasHit = true;
         applyHit(player, opponent, data, false);
       }
@@ -1380,6 +1428,21 @@
       const crouching = input.down && player.grounded && !input.jump;
       const slow = player.freezeTimer > 0 ? 0.56 : 1;
       const runSpeed = 315 * player.character.speed * slow;
+      player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+      if (direction && player.grounded && player.dashCooldown <= 0) {
+        const now = game.elapsed;
+        if (player.lastTapDirection === direction && now - player.lastTapTime < 0.27) {
+          player.state = "dash";
+          player.stateTime = 0;
+          player.vx = direction * runSpeed * 2.05;
+          player.invulnerable = Math.max(player.invulnerable, 0.13);
+          player.dashCooldown = 0.62;
+          player.lastTapTime = -1;
+        } else {
+          player.lastTapDirection = direction;
+          player.lastTapTime = now;
+        }
+      }
       if (!player.grounded) {
         player.vx = approach(player.vx, direction * runSpeed * 0.86, 650 * dt);
       } else if (crouching) {
@@ -1411,10 +1474,13 @@
       player.y = GROUND;
       player.vy = 0;
       player.grounded = true;
-      if (player.state === "jump") player.state = "idle";
+      if (player.state === "jump" || player.state === "fall") {
+        player.state = player.stun > 0 ? "hurt" : "idle";
+        player.stateTime = 0;
+      }
     } else {
       player.grounded = false;
-      if (!player.attack && player.stun <= 0) player.state = "jump";
+      if (!player.attack && player.stun <= 0) player.state = player.vy > 0 ? "fall" : "jump";
     }
 
     if (player.state === "attack" && player.attack) updateAttack(player, opponent, dt);
