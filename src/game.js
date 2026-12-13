@@ -234,7 +234,8 @@
   const ATTACKS = {
     light: { label: "QUICK STRIKE", animation: "light", duration: 0.39, startup: 0.105, activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9, lift: 0, hitbox: { x: 26, y: -140, w: 78, h: 48 } },
     heavy: { label: "POWER BREAK", animation: "heavy", duration: 0.68, startup: 0.245, activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13, lift: 24, hitbox: { x: 30, y: -140, w: 98, h: 55 } },
-    kick: { label: "SWEEP KICK", animation: "kick", duration: 0.59, startup: 0.205, activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12, lift: 0, low: true, hitbox: { x: 28, y: -76, w: 118, h: 58 } }
+    kick: { label: "SWEEP KICK", animation: "kick", duration: 0.59, startup: 0.205, activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12, lift: 0, low: true, hitbox: { x: 28, y: -76, w: 118, h: 58 } },
+    crouchLight: { label: "LOW BODY SHOT", animation: "crouchAttack", duration: 0.43, startup: 0.13, activeEnd: 0.25, damage: 8, reach: 112, stun: 0.28, knock: 110, meter: 10, lift: 0, low: true, hitbox: { x: 22, y: -78, w: 96, h: 46 } }
   };
 
   const DIFFICULTY = {
@@ -1399,16 +1400,16 @@
     const attackPressed = action => input[action] && !player.previousInput[action];
     if (attackPressed("special")) {
       player.bufferedAttack = "special";
-      player.attackBufferTimer = 0.18;
+      player.attackBufferTimer = 0.42;
     } else if (attackPressed("heavy")) {
       player.bufferedAttack = "heavy";
-      player.attackBufferTimer = 0.16;
+      player.attackBufferTimer = 0.42;
     } else if (attackPressed("kick")) {
       player.bufferedAttack = "kick";
       player.attackBufferTimer = 0.16;
     } else if (attackPressed("light")) {
-      player.bufferedAttack = "light";
-      player.attackBufferTimer = 0.16;
+      player.bufferedAttack = input.down && player.grounded ? "crouchLight" : "light";
+      player.attackBufferTimer = 0.42;
     }
     player.attackBufferTimer = Math.max(0, player.attackBufferTimer - dt);
     if (player.attackBufferTimer <= 0) player.bufferedAttack = null;
