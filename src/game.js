@@ -595,7 +595,7 @@
     ctx.fillRect(0, GROUND + 2, W, 3);
 
     const floorGlow = ctx.createLinearGradient(0, GROUND + 4, 0, GROUND + 120);
-    floorGlow.addColorStop(0, game.stage === "glacier" ? "rgba(121,183,213,.12)" : "rgba(161,187,116,.1)");
+    floorGlow.addColorStop(0, game.stage === "glacier" ? "rgba(121,183,213,.12)" : game.stage === "hills" ? "rgba(227,153,99,.12)" : "rgba(161,187,116,.1)");
     floorGlow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = floorGlow;
     ctx.fillRect(0, GROUND + 4, W, 120);
@@ -969,7 +969,7 @@
       attacker.combo = attacker.comboTimer > 0 ? attacker.combo + 1 : 1;
       attacker.comboTimer = 1.05;
       addParticles(defender.x - defender.facing * 20, defender.y - rand(74, 126), data.colour || attacker.palette, isProjectile ? 15 : 12, isProjectile ? 260 : 210);
-      const effectType = data.slow ? "frost" : data.special ? "arcane" : "impact";
+      const effectType = data.slow ? "frost" : data.special && data.heal ? "arcane" : "impact";
       spawnSpriteEffect(effectType, defender.x - defender.facing * 7, defender.y - 105, data.special ? 1.3 : 1.08);
       game.shake = Math.max(game.shake, damage >= 15 ? 0.34 : 0.19);
       game.hitStop = Math.max(game.hitStop, damage >= 15 ? 0.07 : 0.035);
