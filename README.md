@@ -1,6 +1,6 @@
 # Rift Arena
 
-Rift Arena is a landscape-first, browser-based 2D fighting game built with the Canvas 2D API. It has no runtime dependencies, build framework, backend, or account requirement for local play.
+Rift Arena is a landscape-first, browser-based 2D fighting game built with the Canvas 2D API. Local Arcade and Versus remain lightweight; Online Versus uses a Node.js WebSocket service for matchmaking and live input relay.
 
 ## Run locally
 
@@ -16,6 +16,7 @@ Open `http://localhost:8080`. A static host can serve the same files. Use HTTP i
 
 - **Arcade:** choose a fighter and challenge the CPU on Standard, Veteran, or Elite difficulty.
 - **Versus:** two local players share one keyboard.
+- **Online:** find a live opponent through WebSocket matchmaking; each player selects a different fighter and plays from their own device.
 - **Match format:** Best of 3 or Best of 5.
 - **Round rules:** players switch their starting sides after every round. The first fighter to win the required number of rounds takes the match.
 
@@ -56,7 +57,8 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 
 ## Gameplay systems
 
-- Delta-time movement, gravity, jumping, crouching, stage bounds and fighter spacing.
+- Fixed 60 Hz combat updates, gravity, jumping, crouching, stage bounds and fighter spacing.
+- Online input snapshots are relayed over a persistent WebSocket connection; local input is sampled immediately and remote input is applied as it arrives. This is low-latency relay networking, not a zero-latency or server-authoritative rollback netcode implementation.
 - Per-character animation sheets, attack startup and recovery, contact checks, damage, guard mitigation, hit-stun, launch, knockback and combo count.
 - Character-specific special attacks, projectile movement, poison damage over time, slow effects, healing and meter drain.
 - CPU spacing, approach, attack selection, defence, reaction times and difficulty profiles.
@@ -76,14 +78,14 @@ The Render build copies only the runtime source and selected character, environm
 
 ## Deploy to Render
 
-The repository includes `render.yaml` for a **Render Static Site**. The build script copies the PixelArtVFX and Gilded Night sprites needed by the live interface and mobile controls.
+The repository includes `render.yaml` for a **Render Node Web Service**. The service serves the built game and keeps the `/ws` WebSocket endpoint on the same origin. The build script copies the PixelArtVFX and Gilded Night sprites needed by the live interface and mobile controls.
 
 1. Connect the repository's `main` branch.
 2. In Render, select **New → Blueprint** and connect `Princemicah001/Game`.
 3. Apply the detected `rift-arena` service.
 4. Render runs `bash scripts/build.sh` and publishes `dist/`.
 
-Manual Static Site settings:
+Manual Web Service settings:
 
 | Setting | Value |
 |---|---|
