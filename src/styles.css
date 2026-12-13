@@ -44,7 +44,7 @@
 }
 
 .choice.active::after {
-  background-position: -16px -16px;
+  background-position: 0 -32px;
   opacity: 1;
   filter: brightness(1.35) sepia(.25);
 }
