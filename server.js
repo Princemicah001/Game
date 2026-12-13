@@ -81,8 +81,11 @@ function queuePlayer(ws, data) {
   }
   const room = { id: roomId, clients: [{ ws: first.ws, seat: 0 }, { ws: second.ws, seat: 1 }], createdAt: Date.now() };
   rooms.set(roomId, room);
+  const startAt = Date.now() + 3500;
   room.clients.forEach((client, seat) => {
     client.ws.clientRoom = roomId;
+    client.ws.lastInputAt = 0;
+    client.ws.lastInputSeq = 0;
     client.ws.clientSeat = seat;
     send(client.ws, {
       type: "match",
@@ -91,7 +94,8 @@ function queuePlayer(ws, data) {
       fighters,
       stage: first.stage,
       bestOf: first.bestOf,
-      tickRate: 60
+      tickRate: 60,
+      startAt
     });
   });
 }
@@ -112,6 +116,12 @@ wss.on("connection", ws => {
       const roomId = ws.clientRoom;
       const room = roomId && rooms.get(roomId);
       if (!room) return;
+      const now = Date.now();
+      if (now - (ws.lastInputAt || 0) < 8) return;
+      const seq = Number(msg.seq) || 0;
+      if (seq <= (ws.lastInputSeq || 0)) return;
+      ws.lastInputAt = now;
+      ws.lastInputSeq = seq;
       const seat = ws.clientSeat;
       const peer = room.clients[1 - seat];
       const input = {};
