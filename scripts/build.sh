@@ -18,6 +18,7 @@ cp "$ROOT_DIR"/assets/audio/*.ogg "$DIST_DIR/assets/audio/"
 cp "$ROOT_DIR/assets/audio/CREDITS.md" "$DIST_DIR/assets/audio/CREDITS.md"
 mkdir -p "$DIST_DIR/assets/3d"
 cp "$ROOT_DIR/assets/3d/KAYKIT-LICENSE.txt" "$DIST_DIR/assets/3d/KAYKIT-LICENSE.txt"
+cp "$ROOT_DIR/assets/3d/KAYKIT-SKELETONS-LICENSE.txt" "$DIST_DIR/assets/3d/KAYKIT-SKELETONS-LICENSE.txt"
 cp "$ROOT_DIR/assets/3d/README.md" "$DIST_DIR/assets/3d/README.md"
 
 # PixelArtVFX dark-fantasy UI — 9-slice buttons, panels, slots and fight bars.
