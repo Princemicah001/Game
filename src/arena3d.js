@@ -79,7 +79,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     if (currentStage === stageId) return;
     currentStage = stageId;
     while (stageGroup.children.length) {
-      const object = stageGroup.children.pop();
+      const object = stageGroup.children[0];
       stageGroup.remove(object);
       object.traverse(child => {
         if (child.geometry) child.geometry.dispose();
