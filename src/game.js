@@ -1039,7 +1039,7 @@
       ai.right = dx < 0;
     }
 
-    if (cpu.meter >= 35 && distance > 120 && distance < 480 && roll < profile.accuracy * 0.42) {
+    if (cpu.meter >= cpu.character.special.cost && distance > 120 && distance < 480 && roll < profile.accuracy * 0.42) {
       ai.special = true;
       return ai;
     }
@@ -1070,7 +1070,19 @@
     player.invulnerable = Math.max(0, player.invulnerable - dt);
     player.hurtFlash = Math.max(0, player.hurtFlash - dt);
     player.comboTimer = Math.max(0, player.comboTimer - dt);
+    player.freezeTimer = Math.max(0, player.freezeTimer - dt);
     if (player.comboTimer <= 0) player.combo = 0;
+
+    if (player.poisonTimer > 0) {
+      player.poisonTimer = Math.max(0, player.poisonTimer - dt);
+      player.poisonTick -= dt;
+      if (player.poisonTick <= 0 && player.poisonTimer > 0) {
+        player.health = Math.max(0, player.health - 1.5);
+        player.poisonTick = 0.62;
+        addParticles(player.x + rand(-18, 18), player.y - rand(55, 105), "#9dc95a", 3, 55);
+        updateHud();
+      }
+    }
 
     const dxToOpponent = opponent.x - player.x;
     player.facing = dxToOpponent >= 0 ? 1 : -1;
@@ -1112,25 +1124,22 @@
 
       const direction = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       const crouching = input.down && player.grounded && !input.jump;
+      const slow = player.freezeTimer > 0 ? 0.56 : 1;
+      const runSpeed = 315 * player.character.speed * slow;
       if (!player.grounded) {
-        player.vx = approach(player.vx, direction * 270, 650 * dt);
+        player.vx = approach(player.vx, direction * runSpeed * 0.86, 650 * dt);
       } else if (crouching) {
-        player.vx = approach(player.vx, direction * 90, 850 * dt);
+        player.vx = approach(player.vx, direction * runSpeed * 0.28, 850 * dt);
         player.state = "crouch";
       } else {
-        player.vx = approach(player.vx, direction * 315, 1500 * dt);
-        if (direction !== 0) {
-          player.state = "run";
-        } else {
-          player.state = "idle";
-        }
+        player.vx = approach(player.vx, direction * runSpeed, 1500 * dt);
+        player.state = direction !== 0 ? "run" : "idle";
       }
 
       attackInput(player, input);
     }
 
     if (player.attack || player.stun > 0) {
-      // Attacks commit the fighter in place; hit reactions retain a short, decaying knockback.
       const braking = player.stun > 0 ? 420 : 1650;
       player.vx = approach(player.vx, 0, braking * dt);
     }
@@ -1183,11 +1192,12 @@
   function endRound(winner) {
     if (game.phase !== "fight") return;
     game.phase = "roundEnd";
-    game.roundEndTimer = 2.2;
+    game.roundEndTimer = 2.4;
     game.wins[winner] += 1;
     game.players[winner].meter = clamp(game.players[winner].meter + 15, 0, 100);
     game.matchWinner = winner;
-    announce(winner === 0 ? (game.mode === "cpu" ? "ROUND WON" : "VANGUARD WINS") : (game.mode === "cpu" ? "ROUND LOST" : "WARDEN WINS"), 1.5);
+    const winnerName = game.players[winner].character.name;
+    announce(game.mode === "cpu" ? (winner === 0 ? "ROUND WON" : "ROUND LOST") : winnerName + " TAKES THE ROUND", 1.6);
     playSound(winner === 0 ? "win" : "hit");
     updateHud();
   }
@@ -1199,13 +1209,14 @@
     ui.controls.hidden = true;
     clearOverlays();
     ui.result.hidden = false;
+    const champion = ROSTER[game.selected[winner]].name;
     if (game.mode === "cpu") {
-      ui.resultEyebrow.textContent = winner === 0 ? "CHAMPION" : "MATCH COMPLETE";
+      ui.resultEyebrow.textContent = winner === 0 ? "RIFT CHAMPION" : "MATCH COMPLETE";
       ui.resultTitle.textContent = winner === 0 ? "VICTORY." : "DEFEATED.";
-      ui.resultCopy.textContent = winner === 0 ? "You mastered the arena. The Rift is yours." : "The Warden held the line. Return and fight again.";
+      ui.resultCopy.textContent = winner === 0 ? champion + " claimed the Rift. The arena is yours." : champion + " held the arena. Return and challenge again.";
     } else {
       ui.resultEyebrow.textContent = "MATCH COMPLETE";
-      ui.resultTitle.textContent = winner === 0 ? "VANGUARD WINS." : "WARDEN WINS.";
+      ui.resultTitle.textContent = champion + " WINS.";
       ui.resultCopy.textContent = "The arena has chosen its champion.";
     }
     ui.resultScore.textContent = game.wins[0] + " — " + game.wins[1];
@@ -1256,8 +1267,8 @@
     if (game.phase === "roundEnd") {
       game.roundEndTimer -= dt;
       if (game.roundEndTimer <= 0) {
-        if (game.wins[0] >= 2 || game.wins[1] >= 2) {
-          finishMatch(game.wins[0] >= 2 ? 0 : 1);
+        if (game.wins[0] >= game.winsNeeded || game.wins[1] >= game.winsNeeded) {
+          finishMatch(game.wins[0] >= game.winsNeeded ? 0 : 1);
         } else {
           prepareRound(game.round + 1);
         }
