@@ -476,64 +476,99 @@
 
   function getFrame(player, image, animation) {
     if (!image || !image.ready) return 0;
-    const cols = Math.max(1, Math.floor(image.naturalWidth / FRAME_W));
-    const rows = Math.max(1, Math.floor(image.naturalHeight / FRAME_H));
+    const fw = player.character.frameWidth;
+    const fh = player.character.frameHeight;
+    const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
+    const rows = Math.max(1, Math.floor(image.naturalHeight / fh));
     const count = Math.max(1, cols * rows);
-    let fps = 7;
-    if (animation === "Run") fps = 12;
-    if (animation === "Jump") fps = 8;
-    if (animation === "Hit") fps = 9;
-    if (animation === "Death") fps = 7;
+    const fps = animation === player.character.animations.run ? 11 : animation === player.character.animations.idle ? 6 : 8;
     if (player.state === "attack" && player.attack) {
       const progress = clamp(player.attack.elapsed / player.attack.data.duration, 0, 0.999);
       return Math.min(count - 1, Math.floor(progress * count));
     }
     if (player.state === "hurt" || player.state === "ko") {
-      const progress = player.state === "ko" ? clamp(player.stateTime / 0.8, 0, 0.999) : clamp(player.stateTime / 0.28, 0, 0.999);
+      const progress = player.state === "ko" ? clamp(player.stateTime / 0.9, 0, 0.999) : clamp(player.stateTime / 0.3, 0, 0.999);
       return Math.min(count - 1, Math.floor(progress * count));
     }
     return Math.floor(game.elapsed * fps) % count;
   }
 
+  function renderSelectionPreviews() {
+    const targets = [
+      [ui.playerPreview0, game.selected[0]],
+      [ui.playerPreview1, game.selected[1]],
+      ...Array.from(document.querySelectorAll("[data-preview]")).map(canvas => [canvas, canvas.dataset.preview])
+    ];
+    for (const [preview, id] of targets) {
+      if (!preview) continue;
+      const character = ROSTER[id];
+      const sheets = characterSheets[id];
+      const image = sheets && sheets.idle;
+      const pctx = preview.getContext("2d");
+      if (!pctx) continue;
+      const width = preview.width, height = preview.height;
+      pctx.clearRect(0, 0, width, height);
+      const glow = pctx.createRadialGradient(width / 2, height * 0.82, 5, width / 2, height * 0.82, height * 0.75);
+      glow.addColorStop(0, id === "warden" ? "rgba(84,157,184,.17)" : "rgba(192,143,79,.15)");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      pctx.fillStyle = glow;
+      pctx.fillRect(0, 0, width, height);
+      if (!image || !image.ready) continue;
+      const fw = character.frameWidth, fh = character.frameHeight;
+      const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
+      const frame = Math.floor(game.elapsed * 5) % cols;
+      const crop = character.previewCrop;
+      const scale = Math.min((width - 14) / crop.w, (height - 8) / crop.h);
+      const dw = crop.w * scale, dh = crop.h * scale;
+      const dx = (width - dw) / 2;
+      const dy = Math.max(0, height - dh - 2);
+      pctx.imageSmoothingEnabled = false;
+      pctx.drawImage(image, frame * fw + crop.x, crop.y, crop.w, crop.h, dx, dy, dw, dh);
+    }
+  }
+
   function drawBackground() {
-    const image = backgrounds[game.stage];
-    ctx.fillStyle = game.stage === "glacier" ? "#778da0" : "#253d36";
+    const image = STAGE_IMAGES[game.stage];
+    const stage = STAGES[game.stage] || STAGES.forest;
+    ctx.fillStyle = stage.tint;
     ctx.fillRect(0, 0, W, H);
     if (image && image.ready) {
       const scale = Math.max(W / image.naturalWidth, H / image.naturalHeight);
       const dw = image.naturalWidth * scale;
       const dh = image.naturalHeight * scale;
-      const dx = (W - dw) / 2 - game.backgroundOffset * (game.stage === "forest" ? 7 : 3);
+      const drift = game.stage === "forest" ? 8 : game.stage === "hills" ? 3 : 2;
+      const dx = (W - dw) / 2 - game.backgroundOffset * drift;
       const dy = (H - dh) / 2;
       ctx.drawImage(image, dx, dy, dw, dh);
     } else {
       const gradient = ctx.createLinearGradient(0, 0, 0, H);
-      gradient.addColorStop(0, game.stage === "glacier" ? "#344b61" : "#183c3d");
-      gradient.addColorStop(0.65, game.stage === "glacier" ? "#687d8b" : "#466b49");
-      gradient.addColorStop(1, "#1a2422");
+      gradient.addColorStop(0, stage.tint);
+      gradient.addColorStop(0.65, "#28333b");
+      gradient.addColorStop(1, "#161c20");
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, W, H);
     }
 
-    if (game.stage === "glacier" && backgrounds.glacierClouds.ready) {
-      const cloud = backgrounds.glacierClouds;
-      const cloudWidth = Math.max(W, cloud.naturalWidth);
+    if (game.stage === "glacier" && STAGE_IMAGES.glacierClouds.ready) {
+      const cloud = STAGE_IMAGES.glacierClouds;
+      const cloudWidth = Math.max(W, cloud.naturalWidth * 2.2);
       const cloudHeight = cloudWidth * cloud.naturalHeight / cloud.naturalWidth;
-      ctx.globalAlpha = 0.4;
-      ctx.drawImage(cloud, -((game.elapsed * 5) % cloudWidth), 75, cloudWidth, cloudHeight);
-      ctx.drawImage(cloud, cloudWidth - ((game.elapsed * 5) % cloudWidth), 75, cloudWidth, cloudHeight);
+      const offset = (game.elapsed * 6) % cloudWidth;
+      ctx.globalAlpha = 0.35;
+      ctx.drawImage(cloud, -offset, 70, cloudWidth, cloudHeight);
+      ctx.drawImage(cloud, cloudWidth - offset, 70, cloudWidth, cloudHeight);
       ctx.globalAlpha = 1;
     }
 
     const shade = ctx.createLinearGradient(0, 0, 0, H);
-    shade.addColorStop(0, "rgba(5,9,15,.05)");
-    shade.addColorStop(0.55, "rgba(5,9,15,.05)");
-    shade.addColorStop(1, "rgba(4,8,13,.64)");
+    shade.addColorStop(0, "rgba(5,9,15,.08)");
+    shade.addColorStop(0.5, "rgba(5,9,15,.04)");
+    shade.addColorStop(1, "rgba(4,8,13,.68)");
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, W, H);
     const vignette = ctx.createRadialGradient(W / 2, H / 2, 150, W / 2, H / 2, 800);
     vignette.addColorStop(0, "rgba(0,0,0,0)");
-    vignette.addColorStop(1, "rgba(0,0,0,.42)");
+    vignette.addColorStop(1, "rgba(0,0,0,.36)");
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, W, H);
   }
@@ -610,43 +645,56 @@
   function drawFighter(player) {
     drawShadow(player);
     const animation = getAnimation(player);
-    const sheets = characterSheets[player.id];
+    const sheets = characterSheets[player.characterId];
     const image = sheets && sheets[animation];
-    const dw = FRAME_W * SPRITE_SCALE;
-    const dh = FRAME_H * SPRITE_SCALE;
+    const fw = player.character.frameWidth;
+    const fh = player.character.frameHeight;
+    const scale = player.character.scale;
+    const dw = fw * scale;
+    const dh = fh * scale;
 
     if (!image || !image.ready) {
       drawFallbackFighter(player);
       return;
     }
 
-    const cols = Math.max(1, Math.floor(image.naturalWidth / FRAME_W));
+    const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
     const frame = getFrame(player, image, animation);
-    const sx = (frame % cols) * FRAME_W;
-    const sy = Math.floor(frame / cols) * FRAME_H;
+    const sx = (frame % cols) * fw;
+    const sy = Math.floor(frame / cols) * fh;
 
     ctx.save();
-    if (player.hurtFlash > 0) {
-      ctx.globalAlpha = player.hurtFlash % 0.07 < 0.035 ? 0.55 : 1;
-    }
+    if (player.hurtFlash > 0) ctx.globalAlpha = player.hurtFlash % 0.07 < 0.035 ? 0.55 : 1;
     if (player.invulnerable > 0 && Math.floor(game.elapsed * 18) % 2 === 0) ctx.globalAlpha *= 0.65;
     if (player.state === "attack" && player.attack && player.attack.data.projectile) {
-      ctx.shadowColor = player.palette;
+      ctx.shadowColor = player.attack.data.colour || player.palette;
       ctx.shadowBlur = 18;
     }
-    ctx.translate(player.x, player.y - dh + 5);
+    ctx.translate(player.x, player.y - dh * player.character.anchor);
     ctx.scale(player.facing, 1);
-    ctx.drawImage(image, sx, sy, FRAME_W, FRAME_H, -dw / 2, 0, dw, dh);
+    ctx.drawImage(image, sx, sy, fw, fh, -dw / 2, 0, dw, dh);
     ctx.restore();
 
     if (player.blocking) {
       ctx.save();
-      ctx.globalAlpha = 0.25 + Math.sin(game.elapsed * 12) * 0.08;
+      ctx.globalAlpha = 0.28 + Math.sin(game.elapsed * 12) * 0.08;
       ctx.strokeStyle = player.palette;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.ellipse(player.x + player.facing * 25, player.y - 90, 43, 65, 0, -1.2, 1.2);
       ctx.stroke();
+      ctx.restore();
+    }
+
+    if (player.poisonTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.35 + Math.sin(game.elapsed * 13) * 0.12;
+      ctx.fillStyle = "#a9db67";
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(player.x + (i - 1) * 20, player.y - 26 - Math.sin(game.elapsed * 7 + i) * 6, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -751,6 +799,7 @@
     drawParticles(dt);
     drawFightEffects();
     ctx.restore();
+    if (game.phase === "menu") renderSelectionPreviews();
   }
 
   function playSound(type) {
