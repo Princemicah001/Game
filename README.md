@@ -44,7 +44,7 @@ Open `http://localhost:8080`. A static host such as GitHub Pages can serve the s
 
 ## Gameplay systems
 
-- Fixed-step-style animation loop with delta-time movement, gravity, jumping, stage bounds, facing, and player body separation.
+- Capped delta-time animation loop with movement, gravity, jumping, stage bounds, facing, and player body separation.
 - Sprite-sheet animation using the FreeKnight 120×80 frame sheets for idle, run, jump, crouch, attacks, hit reactions, and knockouts.
 - Startup, active, and recovery windows for each attack, with range checks, damage, hit-stun, knockback, launch, guard reduction, combo count, hit-stop, screen shake, and impact particles.
 - Meter gain through combat and a meter-costing ranged special attack.
