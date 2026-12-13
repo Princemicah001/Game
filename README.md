@@ -52,7 +52,7 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 | Signature ability | Numpad 0 (or number row 0) |
 | Guard | Enter |
 
-`Esc` pauses/resumes. `R` restarts the match. Mobile gameplay requests fullscreen and locks to landscape where the browser supports the Screen Orientation API. A portrait prompt provides an Enter Landscape action and rotate-device fallback. The on-screen movement pad and combat buttons appear during play, use pointer capture, and are sized for touch.
+`Esc` pauses/resumes. `R` restarts the match. Mobile gameplay requests fullscreen and locks to landscape where supported. The touch pad uses the Gilded Night UI pack's normal, hover and pressed button sprites, plus sword and shield icons. Directional and combat controls use pointer capture, larger landscape hit areas and brief attack-input buffering so taps during recovery are not lost. Fighter selection prevents mirror matches in both Arcade and local Versus.
 
 ## Gameplay systems
 
