@@ -43,6 +43,7 @@
     soundButton: document.getElementById("soundButton"),
     soundGlyph: document.querySelector(".sound-glyph"),
     networkStatus: document.getElementById("networkStatus"),
+    connectionLabel: document.getElementById("connectionLabel"),
     controlHint: document.getElementById("controlHint"),
     playerPreview0: document.getElementById("playerPreview0"),
     playerPreview1: document.getElementById("playerPreview1"),
@@ -620,6 +621,7 @@
   function setMode(mode) {
     if (mode !== "online" && game.mode === "online" && game.phase === "menu") leaveOnlineMatch();
     game.mode = mode;
+    if (ui.connectionLabel) ui.connectionLabel.innerHTML = "<i></i> " + (mode === "online" ? "ONLINE READY" : mode === "local" ? "LOCAL VERSUS" : "LOCAL COMBAT");
     document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
     ui.difficulty.hidden = mode !== "cpu";
     updateSelectionUI();
