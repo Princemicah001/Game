@@ -720,7 +720,7 @@
 
   function spawnSpriteEffect(type, x, y, scale) {
     const image = EFFECT_SHEETS[type] || EFFECT_SHEETS.impact;
-    if (!image) return;
+    if (!image || !image.ready) return;
     const frameWidth = 100;
     const frameHeight = 100;
     const columns = Math.max(1, Math.floor(image.naturalWidth / frameWidth));
