@@ -1041,7 +1041,9 @@
       const distance = Math.abs(dx);
       const verticalDistance = Math.abs(opponent.y - player.y);
       const inFront = data.type === "dash" || Math.sign(dx || attack.direction) === attack.direction;
-      if (inFront && distance <= data.reach && verticalDistance < 112 && opponent.y - player.y > -90) {
+      // Standing strikes pass over a crouching fighter; low kicks are the counter.
+      const crouchEvadesHigh = opponent.state === "crouch" && !data.low;
+      if (inFront && !crouchEvadesHigh && distance <= data.reach && verticalDistance < 112 && opponent.y - player.y > -90) {
         attack.hasHit = true;
         applyHit(player, opponent, data, false);
       }
