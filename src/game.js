@@ -362,6 +362,7 @@
     ui.roundSub.textContent = "BEST OF " + game.bestOf;
     clearOverlays();
     announce(roundNumber > 1 ? "SIDES REVERSED · ROUND " + roundNumber : "ROUND " + roundNumber, 1.25);
+    setTouchControls();
     updateHud();
   }
 
@@ -384,7 +385,30 @@
   function setTouchControls() {
     const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     document.body.classList.toggle("touch-device", !!isTouch);
-    ui.controls.hidden = !isTouch || game.phase === "menu" || game.phase === "matchEnd";
+    const playablePhase = game.phase === "intro" || game.phase === "fight";
+    ui.controls.hidden = !isTouch || !playablePhase;
+  }
+
+  async function requestMobileLandscape() {
+    const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (!isTouch) return;
+
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      }
+    } catch (_) {
+      // Fullscreen may be unavailable when the game is embedded in a browser shell.
+    }
+
+    try {
+      const orientation = window.screen && window.screen.orientation;
+      if (orientation && typeof orientation.lock === "function") {
+        await orientation.lock("landscape");
+      }
+    } catch (_) {
+      // Unsupported browsers fall back to the rotate-device prompt.
+    }
   }
 
   function updateHud() {
@@ -1248,6 +1272,7 @@
     if (game.phase !== "fight") return;
     game.phase = "roundEnd";
     game.roundEndTimer = 2.4;
+    setTouchControls();
     game.wins[winner] += 1;
     game.players[winner].meter = clamp(game.players[winner].meter + 15, 0, 100);
     game.matchWinner = winner;
@@ -1413,7 +1438,13 @@
     });
   });
 
-  document.getElementById("startButton").addEventListener("click", startMatch);
+  document.getElementById("startButton").addEventListener("click", () => {
+    startMatch();
+    requestMobileLandscape();
+  });
+
+  const rotateButton = document.getElementById("rotateButton");
+  if (rotateButton) rotateButton.addEventListener("click", requestMobileLandscape);
   document.getElementById("resumeButton").addEventListener("click", togglePause);
   document.getElementById("restartButton").addEventListener("click", restartMatch);
   document.getElementById("rematchButton").addEventListener("click", startMatch);
@@ -1447,6 +1478,11 @@
   });
 
   document.getElementById("fullscreenButton").addEventListener("click", async () => {
+    const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch && !document.fullscreenElement) {
+      await requestMobileLandscape();
+      return;
+    }
     try {
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
       else await document.exitFullscreen();
@@ -1477,6 +1513,7 @@
   });
 
   window.addEventListener("resize", setTouchControls);
+  window.addEventListener("orientationchange", setTouchControls);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && (game.phase === "fight" || game.phase === "intro")) togglePause();
   });
