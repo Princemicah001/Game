@@ -317,6 +317,8 @@
       blocking: false,
       grounded: true,
       previousInput: emptyInput(),
+      bufferedAttack: null,
+      attackBufferTimer: 0,
       hurtFlash: 0,
       combo: 0,
       comboTimer: 0,
@@ -367,6 +369,12 @@
   }
 
   function startMatch() {
+    // Never allow mirror matches: keep the selected opponent distinct in both modes.
+    if (game.selected[0] === game.selected[1]) {
+      const roster = Object.keys(ROSTER);
+      game.selected[1] = roster[(roster.indexOf(game.selected[0]) + 1) % roster.length];
+      updateSelectionUI();
+    }
     game.wins = [0, 0];
     game.winsNeeded = Math.ceil(game.bestOf / 2);
     game.matchWinner = -1;
@@ -472,9 +480,10 @@
     if (!ROSTER[id]) return;
     const picker = game.activePicker;
     game.selected[picker] = id;
-    if (game.mode === "local" && game.selected[0] === game.selected[1]) {
+    if (game.selected[0] === game.selected[1]) {
       const roster = Object.keys(ROSTER);
-      game.selected[1 - picker] = roster[(roster.indexOf(id) + 1) % roster.length];
+      const next = roster[(roster.indexOf(id) + 1) % roster.length];
+      game.selected[1 - picker] = next;
     }
     updateSelectionUI();
   }
@@ -1179,6 +1188,22 @@
     if (player.state === "ko") return;
 
     const justJumped = input.jump && !player.previousInput.jump;
+    const attackPressed = action => input[action] && !player.previousInput[action];
+    if (attackPressed("special")) {
+      player.bufferedAttack = "special";
+      player.attackBufferTimer = 0.18;
+    } else if (attackPressed("heavy")) {
+      player.bufferedAttack = "heavy";
+      player.attackBufferTimer = 0.16;
+    } else if (attackPressed("kick")) {
+      player.bufferedAttack = "kick";
+      player.attackBufferTimer = 0.16;
+    } else if (attackPressed("light")) {
+      player.bufferedAttack = "light";
+      player.attackBufferTimer = 0.16;
+    }
+    player.attackBufferTimer = Math.max(0, player.attackBufferTimer - dt);
+    if (player.attackBufferTimer <= 0) player.bufferedAttack = null;
     const canAct = player.stun <= 0 && !player.attack;
     player.blocking = !!(input.block && canAct && player.grounded);
     if (player.blocking) {
@@ -1215,7 +1240,10 @@
         player.state = direction !== 0 ? "run" : "idle";
       }
 
-      attackInput(player, input);
+      if (player.bufferedAttack && startAttack(player, player.bufferedAttack)) {
+        player.bufferedAttack = null;
+        player.attackBufferTimer = 0;
+      }
     }
 
     if (player.attack || player.stun > 0) {
