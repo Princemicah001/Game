@@ -338,6 +338,7 @@
       return;
     }
     closeOnlineConnection(false);
+    start.querySelector("span").textContent = "CANCEL SEARCH";
     setNetworkStatus("CONNECTING TO ARENA…", "searching");
     netSearching = true;
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
