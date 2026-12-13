@@ -359,7 +359,8 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
  .rotate-warning strong{font-size:12px;letter-spacing:.18em;color:#f0d08b}
  .rotate-warning span{max-width:270px;font-size:11px;line-height:1.5;color:#aab3c0}
  .rotate-icon{font-size:38px;color:var(--gold)}
- #app{visibility:hidden}
+ #app{visibility:visible!important}
+ .topbar,.main-content{visibility:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
