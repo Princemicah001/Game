@@ -1551,13 +1551,21 @@
     }
   }
 
+  const FIXED_STEP = 1 / 60;
+  let simulationAccumulator = 0;
+
   function frame(timestamp) {
     if (!game.lastTime) game.lastTime = timestamp;
-    const rawDt = Math.min(0.04, (timestamp - game.lastTime) / 1000);
+    const rawDt = Math.max(0, Math.min(0.1, (timestamp - game.lastTime) / 1000));
     game.lastTime = timestamp;
-    const dt = rawDt > 0 ? rawDt : 0.016;
-    update(dt);
-    render(dt);
+    simulationAccumulator = Math.min(simulationAccumulator + rawDt, FIXED_STEP * 6);
+    let steps = 0;
+    while (simulationAccumulator >= FIXED_STEP && steps < 6) {
+      update(FIXED_STEP);
+      simulationAccumulator -= FIXED_STEP;
+      steps++;
+    }
+    render(rawDt || FIXED_STEP);
     requestAnimationFrame(frame);
   }
 
