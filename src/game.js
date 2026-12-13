@@ -40,10 +40,135 @@
     controlHint: document.getElementById("controlHint")
   };
 
-  const ASSET = {
-    forest: "Free Pixel Art Forest/Preview/Background.png",
-    glacier: "Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/background_glacial_mountains.png",
-    glacierClouds: "Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/Layers/clouds_mg_1.png"
+  const STAGES = {
+    forest: {
+      name: "THE WILDS", subtitle: "ANCIENT CANOPY",
+      path: "Free Pixel Art Forest/Preview/Background.png",
+      tint: "#253b36"
+    },
+    glacier: {
+      name: "FROSTFALL", subtitle: "GLACIAL FRONTIER",
+      path: "Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/background_glacial_mountains.png",
+      tint: "#6d8da5"
+    },
+    hills: {
+      name: "EMBER HILLS", subtitle: "THE LAST SUNSET",
+      path: "Free Pixel Art Hill/PREVIEWS/Hills Free (update 3.0).png",
+      tint: "#bd8568"
+    }
+  };
+
+  const ROSTER = {
+    vanguard: {
+      id: "vanguard", name: "THE VANGUARD", title: "RIFTBOUND SENTINEL", role: "BALANCED / BREAKER",
+      description: "A disciplined sentinel who turns defence into a devastating close-range rupture.",
+      palette: "#d46b52", frameWidth: 120, frameHeight: 80, scale: 3.2, anchor: 0.81,
+      previewCrop: { x: 24, y: 20, w: 72, h: 54 },
+      health: 100, speed: 1.0, power: 1.08, defense: 1.0,
+      stats: { power: 78, guard: 66, speed: 65 },
+      animations: { idle: "idle", run: "run", jump: "jump", crouch: "crouch", light: "light", heavy: "heavy", kick: "kick", special: "special", hurt: "hurt", death: "death", block: "idle" },
+      files: {
+        idle: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Idle.png",
+        run: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Run.png",
+        jump: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Jump.png",
+        crouch: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Crouch.png",
+        light: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Attack.png",
+        heavy: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Attack2.png",
+        kick: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_AttackCombo.png",
+        special: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_AttackComboNoMovement.png",
+        hurt: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Hit.png",
+        death: "FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/_Death.png"
+      },
+      special: {
+        key: "rift-breaker", label: "RIFT BREAKER", copy: "A crushing ground rupture that launches nearby opponents.",
+        type: "melee", cost: 35, damage: 25, duration: 0.86, startup: 0.34, activeEnd: 0.58,
+        reach: 188, stun: 0.68, knock: 285, lift: 35, meter: 0, colour: "#e6a36c"
+      }
+    },
+    warden: {
+      id: "warden", name: "THE WARDEN", title: "FROSTBOUND EXECUTOR", role: "DEFENCE / CONTROL",
+      description: "An armoured keeper whose glacial magic slows the pace and controls space.",
+      palette: "#67b4d4", frameWidth: 120, frameHeight: 80, scale: 3.2, anchor: 0.81,
+      previewCrop: { x: 24, y: 20, w: 72, h: 54 },
+      health: 110, speed: 0.91, power: 0.97, defense: 1.13,
+      stats: { power: 66, guard: 91, speed: 54 },
+      animations: { idle: "idle", run: "run", jump: "jump", crouch: "crouch", light: "light", heavy: "heavy", kick: "kick", special: "special", hurt: "hurt", death: "death", block: "idle" },
+      files: {
+        idle: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Idle.png",
+        run: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Run.png",
+        jump: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Jump.png",
+        crouch: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Crouch.png",
+        light: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Attack.png",
+        heavy: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Attack2.png",
+        kick: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_AttackCombo.png",
+        special: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_AttackComboNoMovement.png",
+        hurt: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Hit.png",
+        death: "FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/_Death.png"
+      },
+      special: {
+        key: "frost-lance", label: "FROST LANCE", copy: "A piercing ice bolt that slows its target on impact.",
+        type: "projectile", cost: 35, damage: 17, duration: 0.8, startup: 0.3, activeEnd: 0.52,
+        speed: 610, stun: 0.5, knock: 125, lift: 8, meter: 0, slow: 1.25, colour: "#a0e7f7"
+      }
+    },
+    goblin: {
+      id: "goblin", name: "GRIMTOOTH", title: "VENOM RAIDER", role: "RUSH / MOBILITY",
+      description: "A vicious raider who closes distance quickly and leaves a lingering poison.",
+      palette: "#91b95a", frameWidth: 150, frameHeight: 150, scale: 1.9, anchor: 0.73,
+      previewCrop: { x: 20, y: 28, w: 110, h: 112 },
+      health: 91, speed: 1.2, power: 0.93, defense: 0.9,
+      stats: { power: 62, guard: 46, speed: 96 },
+      animations: { idle: "idle", run: "run", jump: "run", crouch: "idle", light: "light", heavy: "heavy", kick: "kick", special: "special", hurt: "hurt", death: "death", block: "idle" },
+      files: {
+        idle: "Monsters_Creatures_Fantasy/Goblin/Idle.png",
+        run: "Monsters_Creatures_Fantasy/Goblin/Run.png",
+        light: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
+        heavy: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
+        kick: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
+        special: "Monsters_Creatures_Fantasy/Goblin/Attack.png",
+        hurt: "Monsters_Creatures_Fantasy/Goblin/Take Hit.png",
+        death: "Monsters_Creatures_Fantasy/Goblin/Death.png"
+      },
+      special: {
+        key: "venom-rush", label: "VENOM RUSH", copy: "A fast lunge that poisons the opponent after contact.",
+        type: "dash", cost: 30, damage: 19, duration: 0.68, startup: 0.12, activeEnd: 0.46,
+        dashSpeed: 690, reach: 66, stun: 0.42, knock: 185, lift: 0, meter: 0,
+        poison: 2.6, colour: "#a8d45d"
+      }
+    },
+    skeleton: {
+      id: "skeleton", name: "BONEKEEPER", title: "SOUL REVENANT", role: "DRAIN / ENDURANCE",
+      description: "A tireless duellist that steals vitality from anyone caught by its soul fire.",
+      palette: "#c6b58f", frameWidth: 150, frameHeight: 150, scale: 1.9, anchor: 0.73,
+      previewCrop: { x: 18, y: 25, w: 114, h: 118 },
+      health: 98, speed: 0.96, power: 1.0, defense: 1.02,
+      stats: { power: 69, guard: 70, speed: 59 },
+      animations: { idle: "idle", run: "run", jump: "run", crouch: "idle", light: "light", heavy: "heavy", kick: "kick", special: "special", hurt: "hurt", death: "death", block: "block" },
+      files: {
+        idle: "Monsters_Creatures_Fantasy/Skeleton/Idle.png",
+        run: "Monsters_Creatures_Fantasy/Skeleton/Walk.png",
+        light: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
+        heavy: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
+        kick: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
+        special: "Monsters_Creatures_Fantasy/Skeleton/Attack.png",
+        hurt: "Monsters_Creatures_Fantasy/Skeleton/Take Hit.png",
+        death: "Monsters_Creatures_Fantasy/Skeleton/Death.png",
+        block: "Monsters_Creatures_Fantasy/Skeleton/Shield.png"
+      },
+      special: {
+        key: "soul-siphon", label: "SOUL SIPHON", copy: "A soul orb that steals life and a little Rift energy.",
+        type: "projectile", cost: 32, damage: 18, duration: 0.78, startup: 0.28, activeEnd: 0.5,
+        speed: 535, stun: 0.42, knock: 145, lift: 0, meter: 0,
+        heal: 12, drainMeter: 7, colour: "#c4b2e8"
+      }
+    }
+  };
+
+  const STAGE_IMAGES = {
+    forest: loadImage(STAGES.forest.path),
+    glacier: loadImage(STAGES.glacier.path),
+    hills: loadImage(STAGES.hills.path),
+    glacierClouds: loadImage("Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/Layers/clouds_mg_1.png")
   };
 
   function loadImage(path) {
@@ -56,53 +181,20 @@
     return image;
   }
 
-  const backgrounds = {
-    forest: loadImage(ASSET.forest),
-    glacier: loadImage(ASSET.glacier),
-    glacierClouds: loadImage(ASSET.glacierClouds)
-  };
-
-  const animationNames = [
-    "Idle", "Run", "Jump", "Crouch", "Attack", "Attack2",
-    "AttackCombo2hit", "AttackComboNoMovement", "Hit", "Death"
-  ];
-  const characterSheets = [null, null];
-
-  function loadCharacterSheets(playerIndex, colour) {
-    const root = "FreeKnight_v1/" + colour + "/NoOutline/120x80_PNGSheets/_";
-    const map = {};
-    animationNames.forEach(name => {
-      // Both no-outline palettes provide the shared combo sheet as "AttackCombo".
-      const fileName = name === "AttackCombo2hit" ? "AttackCombo" : name;
-      map[name] = loadImage(root + fileName + ".png");
+  const characterSheets = {};
+  Object.values(ROSTER).forEach(character => {
+    characterSheets[character.id] = {};
+    Object.entries(character.files).forEach(([key, path]) => {
+      characterSheets[character.id][key] = loadImage(path);
     });
-    characterSheets[playerIndex] = map;
-  }
+  });
 
-  loadCharacterSheets(0, "Colour1");
-  loadCharacterSheets(1, "Colour2");
+
 
   const ATTACKS = {
-    light: {
-      label: "QUICK STRIKE", sheet: "Attack", duration: 0.39, startup: 0.105,
-      activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9,
-      lift: 0, low: false
-    },
-    heavy: {
-      label: "POWER BREAK", sheet: "Attack2", duration: 0.68, startup: 0.245,
-      activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13,
-      lift: 24, low: false
-    },
-    kick: {
-      label: "SWEEP KICK", sheet: "AttackCombo2hit", duration: 0.59, startup: 0.205,
-      activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12,
-      lift: 0, low: true
-    },
-    special: {
-      label: "RIFT BOLT", sheet: "AttackComboNoMovement", duration: 0.77, startup: 0.28,
-      activeEnd: 0.48, damage: 21, reach: 0, stun: 0.56, knock: 205, meter: 0,
-      lift: 15, low: false, cost: 35, projectile: true
-    }
+    light: { label: "QUICK STRIKE", animation: "light", duration: 0.39, startup: 0.105, activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9, lift: 0 },
+    heavy: { label: "POWER BREAK", animation: "heavy", duration: 0.68, startup: 0.245, activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13, lift: 24 },
+    kick: { label: "SWEEP KICK", animation: "kick", duration: 0.59, startup: 0.205, activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12, lift: 0, low: true }
   };
 
   const DIFFICULTY = {
@@ -145,6 +237,10 @@
     mode: "cpu",
     stage: "forest",
     difficulty: "normal",
+    bestOf: 3,
+    winsNeeded: 2,
+    selected: ["vanguard", "warden"],
+    activePicker: 0,
     players: [],
     projectiles: [],
     particles: [],
@@ -166,15 +262,20 @@
     matchWinner: -1
   };
 
-  function makePlayer(index) {
+  function makePlayer(index, characterId, roundNumber) {
+    const character = ROSTER[characterId] || ROSTER.vanguard;
+    const playerStartsLeft = roundNumber % 2 === 1 ? index === 0 : index === 1;
     return {
       id: index,
-      x: index === 0 ? 410 : 870,
+      characterId: character.id,
+      character,
+      x: playerStartsLeft ? 410 : 870,
       y: GROUND,
       vx: 0,
       vy: 0,
-      facing: index === 0 ? 1 : -1,
-      health: 100,
+      facing: playerStartsLeft ? 1 : -1,
+      health: character.health,
+      maxHealth: character.health,
       meter: 0,
       rounds: 0,
       state: "idle",
@@ -184,16 +285,20 @@
       invulnerable: 0,
       blocking: false,
       grounded: true,
-      wasJumping: false,
       previousInput: emptyInput(),
       hurtFlash: 0,
       combo: 0,
       comboTimer: 0,
       dustTimer: 0,
-      name: index === 0 ? "THE VANGUARD" : "THE WARDEN",
-      palette: index === 0 ? "#d46b52" : "#67b4d4"
+      freezeTimer: 0,
+      poisonTimer: 0,
+      poisonTick: 0,
+      name: character.name,
+      palette: character.palette
     };
   }
+
+
 
   function announce(text, duration) {
     ui.announcer.textContent = text;
