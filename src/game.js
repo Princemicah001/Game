@@ -42,6 +42,7 @@
     resultScore: document.getElementById("resultScore"),
     soundButton: document.getElementById("soundButton"),
     soundGlyph: document.querySelector(".sound-glyph"),
+    networkStatus: document.getElementById("networkStatus"),
     controlHint: document.getElementById("controlHint"),
     playerPreview0: document.getElementById("playerPreview0"),
     playerPreview1: document.getElementById("playerPreview1"),
@@ -292,6 +293,132 @@
     backgroundOffset: 0,
     matchWinner: -1
   };
+  let netSocket = null;
+  let netSeat = 0;
+  let netRemoteInput = emptyInput();
+  let netSequence = 0;
+  let netLastSend = 0;
+  let netSearching = false;
+
+  function setNetworkStatus(message, state) {
+    if (!ui.networkStatus) return;
+    ui.networkStatus.textContent = message;
+    ui.networkStatus.dataset.state = state || "idle";
+  }
+
+  function closeOnlineConnection(notify) {
+    if (netSocket && netSocket.readyState === WebSocket.OPEN && notify !== false) {
+      netSocket.send(JSON.stringify({ type: "leave" }));
+    }
+    if (netSocket) {
+      try { netSocket.close(); } catch (_) {}
+    }
+    netSocket = null;
+    netSearching = false;
+    netRemoteInput = emptyInput();
+    netLastSend = 0;
+    const start = document.getElementById("startButton");
+    if (start) start.querySelector("span").textContent = "ENTER THE ARENA";
+  }
+
+  function queueOnlineMatch() {
+    if (netSearching && netSocket && netSocket.readyState === WebSocket.OPEN) {
+      netSocket.send(JSON.stringify({ type: "cancel" }));
+      closeOnlineConnection(false);
+      setNetworkStatus("SEARCH CANCELLED", "idle");
+      return;
+    }
+    closeOnlineConnection(false);
+    setNetworkStatus("CONNECTING TO ARENA…", "searching");
+    netSearching = true;
+    const start = document.getElementById("startButton");
+    start.querySelector("span").textContent = "CANCEL SEARCH";
+    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const socketUrl = protocol + "//" + location.host + "/ws";
+    try {
+      netSocket = new WebSocket(socketUrl);
+    } catch (error) {
+      netSearching = false;
+      setNetworkStatus("CONNECTION FAILED — TRY AGAIN", "error");
+      start.querySelector("span").textContent = "FIND OPPONENT";
+      return;
+    }
+    netSocket.addEventListener("open", () => {
+      if (!netSocket || netSocket.readyState !== WebSocket.OPEN) return;
+      netSocket.send(JSON.stringify({
+        type: "queue",
+        fighter: game.selected[0],
+        stage: game.stage,
+        bestOf: game.bestOf
+      }));
+      setNetworkStatus("SEARCHING FOR AN OPPONENT…", "searching");
+    });
+    netSocket.addEventListener("message", event => {
+      let message;
+      try { message = JSON.parse(event.data); } catch (_) { return; }
+      if (message.type === "queued") {
+        setNetworkStatus(message.message || "SEARCHING FOR AN OPPONENT…", "searching");
+      } else if (message.type === "match") {
+        netSearching = false;
+        netSeat = Number(message.seat) === 1 ? 1 : 0;
+        netRemoteInput = emptyInput();
+        netSequence = 0;
+        game.mode = "online";
+        game.selected = Array.isArray(message.fighters) ? message.fighters : game.selected;
+        game.stage = STAGES[message.stage] ? message.stage : "forest";
+        game.bestOf = Number(message.bestOf) === 5 ? 5 : 3;
+        game.winsNeeded = Math.ceil(game.bestOf / 2);
+        document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === "online"));
+        document.querySelectorAll("[data-stage]").forEach(button => button.classList.toggle("active", button.dataset.stage === game.stage));
+        document.querySelectorAll("[data-bestof]").forEach(button => button.classList.toggle("active", Number(button.dataset.bestof) === game.bestOf));
+        updateSelectionUI();
+        document.getElementById("startButton").querySelector("span").textContent = "ENTER THE ARENA";
+        setNetworkStatus("CONNECTED · ROOM " + String(message.roomId || "").slice(-6).toUpperCase(), "connected");
+        startMatch();
+        setNetworkStatus("LIVE MATCH · P" + (netSeat + 1), "connected");
+        requestMobileLandscape();
+      } else if (message.type === "input") {
+        netRemoteInput = message.input || emptyInput();
+      } else if (message.type === "cancelled") {
+        netSearching = false;
+        setNetworkStatus("SEARCH CANCELLED", "idle");
+      } else if (message.type === "opponent-left") {
+        netRemoteInput = emptyInput();
+        if (game.phase === "fight" || game.phase === "intro") {
+          game.phase = "paused";
+          ui.pause.hidden = false;
+          ui.controls.hidden = true;
+        }
+        setNetworkStatus("OPPONENT DISCONNECTED", "error");
+      }
+    });
+    netSocket.addEventListener("error", () => {
+      netSearching = false;
+      setNetworkStatus("SERVER UNAVAILABLE — RETRY", "error");
+      start.querySelector("span").textContent = "FIND OPPONENT";
+    });
+    netSocket.addEventListener("close", () => {
+      if (netSearching) {
+        netSearching = false;
+        setNetworkStatus("CONNECTION LOST — RETRY", "error");
+        start.querySelector("span").textContent = "FIND OPPONENT";
+      }
+    });
+  }
+
+  function sendOnlineInput(input) {
+    if (game.mode !== "online" || !netSocket || netSocket.readyState !== WebSocket.OPEN) return;
+    const now = performance.now();
+    if (now - netLastSend < 15) return;
+    netLastSend = now;
+    netSocket.send(JSON.stringify({ type: "input", seq: ++netSequence, input }));
+  }
+
+  function leaveOnlineMatch() {
+    if (game.mode === "online") closeOnlineConnection(true);
+    setNetworkStatus("OFFLINE", "idle");
+  }
+
 
   function makePlayer(index, characterId, roundNumber) {
     const character = ROSTER[characterId] || ROSTER.vanguard;
@@ -383,6 +510,8 @@
     prepareRound(1);
     if (game.mode === "cpu") {
       ui.controlHint.textContent = "WASD MOVE  ·  F LIGHT  ·  G HEAVY  ·  H KICK  ·  J SIGNATURE  ·  K GUARD";
+    } else if (game.mode === "online") {
+      ui.controlHint.textContent = "ONLINE DUEL · WASD MOVE · F LIGHT · G HEAVY · H KICK · J SKILL · K GUARD";
     } else {
       ui.controlHint.textContent = "P1: WASD + F/G/H/J/K     P2: ARROWS + NUMPAD 1/2/3/0 + ENTER";
     }
@@ -489,6 +618,7 @@
   }
 
   function setMode(mode) {
+    if (mode !== "online" && game.mode === "online" && game.phase === "menu") leaveOnlineMatch();
     game.mode = mode;
     document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
     ui.difficulty.hidden = mode !== "cpu";
@@ -1390,8 +1520,20 @@
     if (game.hitStop > 0) return;
 
     game.timer = Math.max(0, game.timer - dt);
-    const p1Input = readInput(0);
-    const p2Input = game.mode === "cpu" ? updateAI(dt) : readInput(1);
+    const localInput = readInput(0);
+    let p1Input;
+    let p2Input;
+    if (game.mode === "cpu") {
+      p1Input = localInput;
+      p2Input = updateAI(dt);
+    } else if (game.mode === "online") {
+      sendOnlineInput(localInput);
+      p1Input = netSeat === 0 ? localInput : netRemoteInput;
+      p2Input = netSeat === 1 ? localInput : netRemoteInput;
+    } else {
+      p1Input = localInput;
+      p2Input = readInput(1);
+    }
 
     updatePlayer(game.players[0], game.players[1], p1Input, dt);
     updatePlayer(game.players[1], game.players[0], p2Input, dt);
@@ -1469,6 +1611,10 @@
   });
 
   document.getElementById("startButton").addEventListener("click", () => {
+    if (game.mode === "online") {
+      queueOnlineMatch();
+      return;
+    }
     startMatch();
     requestMobileLandscape();
   });
@@ -1477,8 +1623,9 @@
   if (rotateButton) rotateButton.addEventListener("click", requestMobileLandscape);
   document.getElementById("resumeButton").addEventListener("click", togglePause);
   document.getElementById("restartButton").addEventListener("click", restartMatch);
-  document.getElementById("rematchButton").addEventListener("click", startMatch);
+  document.getElementById("rematchButton").addEventListener("click", () => game.mode === "online" ? queueOnlineMatch() : startMatch());
   document.getElementById("menuButton").addEventListener("click", () => {
+    leaveOnlineMatch();
     game.phase = "menu";
     game.players = [];
     ui.pause.hidden = true;
@@ -1490,6 +1637,7 @@
     setTouchControls();
   });
   document.getElementById("resultMenuButton").addEventListener("click", () => {
+    leaveOnlineMatch();
     game.phase = "menu";
     game.players = [];
     ui.result.hidden = true;
