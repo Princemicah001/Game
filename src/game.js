@@ -72,7 +72,9 @@
     const root = "FreeKnight_v1/" + colour + "/NoOutline/120x80_PNGSheets/_";
     const map = {};
     animationNames.forEach(name => {
-      map[name] = loadImage(root + name + ".png");
+      // Colour2 names its two-hit attack sheet "AttackCombo" instead.
+      const fileName = playerIndex === 1 && name === "AttackCombo2hit" ? "AttackCombo" : name;
+      map[name] = loadImage(root + fileName + ".png");
     });
     characterSheets[playerIndex] = map;
   }
