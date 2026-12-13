@@ -1,0 +1,131 @@
+{
+  "body": {
+    "id": "Body",
+    "file": "body/Body.glb",
+    "tris": 6648,
+    "materials": {
+      "skin": "#f0c8a0",
+      "eyes": "#241a14",
+      "eyeshine": "#ffffff",
+      "hair": "#5b3a22",
+      "mouth": "#a5483a"
+    },
+    "meshes": [
+      "face_brows",
+      "face_eyes",
+      "face_eyeshine",
+      "face_mouth",
+      "skin_armLowerL",
+      "skin_armLowerR",
+      "skin_armUpperL",
+      "skin_armUpperR",
+      "skin_footL",
+      "skin_footR",
+      "skin_handL",
+      "skin_handR",
+      "skin_head",
+      "skin_legLowerL",
+      "skin_legLowerR",
+      "skin_legUpperL",
+      "skin_legUpperR",
+      "skin_torso"
+    ]
+  },
+  "parts": [
+    {
+      "id": "hair_short",
+      "slot": "hair",
+      "name": "Short hair",
+      "hides": [],
+      "file": "parts/hair_short.glb",
+      "tris": 1660,
+      "materials": {
+        "hair": "#5b3a22"
+      }
+    },
+    {
+      "id": "top_long",
+      "slot": "top",
+      "name": "Long sleeves",
+      "hides": [
+        "skin_torso",
+        "skin_armUpperL",
+        "skin_armUpperR",
+        "skin_armLowerL",
+        "skin_armLowerR"
+      ],
+      "file": "parts/top_long.glb",
+      "tris": 1664,
+      "materials": {
+        "shirt": "#d9673d",
+        "linen": "#f6f1e6"
+      }
+    },
+    {
+      "id": "top_tunic",
+      "slot": "top",
+      "name": "Tunic",
+      "hides": [
+        "skin_torso",
+        "skin_armUpperL",
+        "skin_armUpperR",
+        "skin_armLowerL",
+        "skin_armLowerR"
+      ],
+      "file": "parts/top_tunic.glb",
+      "tris": 1808,
+      "materials": {
+        "shirt": "#d9673d",
+        "linen": "#f6f1e6",
+        "belt": "#6b4a30"
+      }
+    },
+    {
+      "id": "bottom_trousers",
+      "slot": "bottom",
+      "name": "Trousers",
+      "hides": [
+        "skin_legUpperL",
+        "skin_legUpperR",
+        "skin_legLowerL",
+        "skin_legLowerR"
+      ],
+      "file": "parts/bottom_trousers.glb",
+      "tris": 1044,
+      "materials": {
+        "trousers": "#3d4250",
+        "belt": "#6b4a30"
+      }
+    },
+    {
+      "id": "boots_tall",
+      "slot": "boots",
+      "name": "Tall boots",
+      "hides": [
+        "skin_footL",
+        "skin_footR"
+      ],
+      "file": "parts/boots_tall.glb",
+      "tris": 744,
+      "materials": {
+        "boots": "#3a2a20",
+        "linen": "#f6f1e6"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "id": "axe",
+      "name": "Axe",
+      "file": "tools/axe.glb",
+      "tris": 352,
+      "materials": {
+        "wood": "#7a5230",
+        "steel": "#9aa3ad",
+        "steeldark": "#5d6470"
+      },
+      "bone": "handslot.r",
+      "scale": 1.2
+    }
+  ]
+}
