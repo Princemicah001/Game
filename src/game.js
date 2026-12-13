@@ -302,6 +302,7 @@
     backgroundOffset: 0,
     matchWinner: -1
   };
+  window.RiftArena = { game, roster: ROSTER };
   let netSocket = null;
   let netSeat = 0;
   let netRemoteInput = emptyInput();
@@ -874,6 +875,7 @@
   }
 
   function drawFighter(player) {
+    if (window.RiftArena3DActive) return;
     drawShadow(player);
     const animation = getAnimation(player);
     const sheets = characterSheets[player.characterId];
