@@ -72,8 +72,8 @@
     const root = "FreeKnight_v1/" + colour + "/NoOutline/120x80_PNGSheets/_";
     const map = {};
     animationNames.forEach(name => {
-      // Colour2 names its two-hit attack sheet "AttackCombo" instead.
-      const fileName = playerIndex === 1 && name === "AttackCombo2hit" ? "AttackCombo" : name;
+      // Both no-outline palettes provide the shared combo sheet as "AttackCombo".
+      const fileName = name === "AttackCombo2hit" ? "AttackCombo" : name;
       map[name] = loadImage(root + fileName + ".png");
     });
     characterSheets[playerIndex] = map;
