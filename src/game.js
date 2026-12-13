@@ -344,16 +344,17 @@
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
     const socketUrl = protocol + "//" + location.host + "/ws";
     try {
-      netSocket = new WebSocket(socketUrl);
+      const socket = new WebSocket(socketUrl);
+      netSocket = socket;
     } catch (error) {
       netSearching = false;
       setNetworkStatus("CONNECTION FAILED — TRY AGAIN", "error");
       start.querySelector("span").textContent = "FIND OPPONENT";
       return;
     }
-    netSocket.addEventListener("open", () => {
-      if (!netSocket || netSocket.readyState !== WebSocket.OPEN) return;
-      netSocket.send(JSON.stringify({
+    socket.addEventListener("open", () => {
+      if (netSocket !== socket || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify({
         type: "queue",
         fighter: game.selected[0],
         stage: game.stage,
@@ -361,7 +362,7 @@
       }));
       setNetworkStatus("SEARCHING FOR AN OPPONENT…", "searching");
     });
-    netSocket.addEventListener("message", event => {
+    socket.addEventListener("message", event => {
       let message;
       try { message = JSON.parse(event.data); } catch (_) { return; }
       if (message.type === "queued") {
@@ -400,12 +401,14 @@
         setNetworkStatus("OPPONENT DISCONNECTED", "error");
       }
     });
-    netSocket.addEventListener("error", () => {
+    socket.addEventListener("error", () => {
+      if (netSocket !== socket) return;
       netSearching = false;
       setNetworkStatus("SERVER UNAVAILABLE — RETRY", "error");
       start.querySelector("span").textContent = "FIND OPPONENT";
     });
-    netSocket.addEventListener("close", () => {
+    socket.addEventListener("close", () => {
+      if (netSocket !== socket) return;
       if (netSearching) {
         netSearching = false;
         setNetworkStatus("CONNECTION LOST — RETRY", "error");
