@@ -720,16 +720,34 @@
 
   function updateAI(dt) {
     const ai = game.aiInput;
-    ACTIONS.forEach(action => ai[action] = false);
-    if (game.mode !== "cpu" || game.phase !== "fight") return ai;
+    // Direction and guard are held until the next decision; attacks and jumps are one-shot inputs.
+    ai.jump = false;
+    ai.light = false;
+    ai.heavy = false;
+    ai.kick = false;
+    ai.special = false;
+
+    if (game.mode !== "cpu" || game.phase !== "fight") {
+      ACTIONS.forEach(action => ai[action] = false);
+      return ai;
+    }
+
     const cpu = game.players[1];
     const human = game.players[0];
-    if (!cpu || !human || cpu.state === "ko") return ai;
+    if (!cpu || !human || cpu.state === "ko") {
+      ai.left = ai.right = ai.down = ai.block = false;
+      return ai;
+    }
 
     game.aiTimer -= dt;
     if (game.aiTimer > 0) return ai;
     const profile = DIFFICULTY[game.difficulty] || DIFFICULTY.normal;
     game.aiTimer = profile.reaction * rand(0.7, 1.35);
+    ai.left = false;
+    ai.right = false;
+    ai.down = false;
+    ai.block = false;
+
     const dx = human.x - cpu.x;
     const distance = Math.abs(dx);
     const humanThreat = human.attack && human.attack.elapsed > human.attack.data.startup * 0.55 && distance < 180;
@@ -779,7 +797,6 @@
     }
     return ai;
   }
-
   function updatePlayer(player, opponent, input, dt) {
     player.stateTime += dt;
     player.invulnerable = Math.max(0, player.invulnerable - dt);
