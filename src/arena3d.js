@@ -1,38 +1,33 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Character, Library, catalogFromFiles } from "./three/character.js";
 
 (() => {
   "use strict";
-  const W = 1280;
-  const H = 720;
-  const GROUND = 585;
-  const HEIGHT = 3.05;
-  const CHARACTER_LOOKS = {
-    vanguard: {
-      parts: { hair: "hair_short", top: "top_tunic", bottom: "bottom_trousers", boots: "boots_tall" },
-      colors: { skin: "#c9946d", hair: "#30231e", shirt: "#8b3430", trousers: "#282d38", boots: "#171b22", belt: "#a57b43", linen: "#d9c49a" },
-      tool: "axe"
-    },
-    warden: {
-      parts: { hair: "hair_short", top: "top_long", bottom: "bottom_trousers", boots: "boots_tall" },
-      colors: { skin: "#d4b08c", hair: "#c8cbd0", shirt: "#315e83", trousers: "#263746", boots: "#182b3b", belt: "#9eb7c8", linen: "#dce7ef" },
-      tool: null
-    },
-    goblin: {
-      parts: { hair: "hair_short", top: "top_tunic", bottom: "bottom_trousers", boots: "boots_tall" },
-      colors: { skin: "#8da95c", hair: "#29321f", shirt: "#526d2f", trousers: "#343b26", boots: "#24281c", belt: "#9b874e", linen: "#c6d69a" },
-      tool: "axe"
-    },
-    skeleton: {
-      parts: { hair: "hair_short", top: "top_tunic", bottom: "bottom_trousers", boots: "boots_tall" },
-      colors: { skin: "#d2c9ad", hair: "#e0d9c5", shirt: "#62516f", trousers: "#302b3a", boots: "#1f2029", belt: "#b59c68", linen: "#e4d7b4" },
-      tool: null
-    }
+  const W = 1280, GROUND = 585, MODEL_HEIGHT = 3.05;
+  const PACK = "https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0@672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/";
+  const MODEL_FILES = {
+    vanguard: "Knight.glb",
+    warden: "Mage.glb",
+    goblin: "Rogue.glb",
+    skeleton: "Barbarian.glb"
   };
-  const roleFor = (player) => {
+  const CLIPS = {
+    idle: "Idle",
+    run: "Running_A",
+    jump: "Jump_Full_Short",
+    fall: "Jump_Full_Long",
+    light: "Unarmed_Melee_Attack_Punch_A",
+    heavy: "1H_Melee_Attack_Chop",
+    kick: "Unarmed_Melee_Attack_Kick",
+    special: "Spellcast_Shoot",
+    block: "Blocking",
+    hurt: "Hit_A",
+    death: "Death_A"
+  };
+  const ROLE_BY_STATE = (player) => {
     if (player.state === "ko") return "death";
-    if (player.state === "hurt" || player.state === "fall") return "hurt";
+    if (player.state === "hurt") return "hurt";
+    if (player.state === "fall") return "fall";
     if (player.state === "block") return "block";
     if (player.state === "jump") return "jump";
     if (player.state === "run" || player.state === "dash") return "run";
@@ -51,7 +46,7 @@ import { Character, Library, catalogFromFiles } from "./three/character.js";
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -59,161 +54,162 @@ import { Character, Library, catalogFromFiles } from "./three/character.js";
   const camera = new THREE.OrthographicCamera(-8, 8, 4.5, -4.5, 0.1, 80);
   camera.position.set(0, 2.8125, 22);
   camera.lookAt(0, 2.8125, 0);
-  scene.add(new THREE.HemisphereLight(0xc9ddf3, 0x241d19, 2.0));
-  const key = new THREE.DirectionalLight(0xffe2bd, 3.2);
+  scene.add(new THREE.HemisphereLight(0xd7e6fa, 0x29202a, 2.15));
+  const key = new THREE.DirectionalLight(0xffdfbd, 3.1);
   key.position.set(-4, 9, 8);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  key.shadow.camera.left = -9;
-  key.shadow.camera.right = 9;
-  key.shadow.camera.top = 8;
-  key.shadow.camera.bottom = -3;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x75a9df, 1.8);
+  const rim = new THREE.DirectionalLight(0x78a8e3, 1.65);
   rim.position.set(5, 4, -5);
   scene.add(rim);
 
+  const loader = new GLTFLoader();
   const fighters = [null, null];
-  const shadows = [null, null];
-  const pendingFighters = [null, null];
+  const pending = [null, null];
+  const shadows = [];
   const lastRoles = ["", ""];
-  const lastAttackRefs = [null, null];
-  let library = null;
+  const lastAttack = [null, null];
   let active = false;
-  let booting = false;
   let lastFrame = performance.now();
-  let resizeObserver = null;
 
-  function makeShadow() {
-    const mesh = new THREE.Mesh(
-      new THREE.CircleGeometry(0.56, 32),
+  function shadowFor(index) {
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.57, 32),
       new THREE.MeshBasicMaterial({ color: 0x020405, transparent: true, opacity: 0.34, depthWrite: false })
     );
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.scale.set(1.0, 0.32, 1);
-    mesh.position.y = 0.012;
-    scene.add(mesh);
-    return mesh;
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.set(1, 0.31, 1);
+    shadow.position.y = 0.012 + index * 0.001;
+    scene.add(shadow);
+    return shadow;
   }
-  shadows[0] = makeShadow();
-  shadows[1] = makeShadow();
+  shadows.push(shadowFor(0), shadowFor(1));
 
   function resize() {
     const rect = shell.getBoundingClientRect();
-    const width = Math.max(1, Math.floor(rect.width));
-    const height = Math.max(1, Math.floor(rect.height));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(width, height, false);
+    renderer.setSize(Math.max(1, Math.floor(rect.width)), Math.max(1, Math.floor(rect.height)), false);
   }
-  resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(shell);
-  window.addEventListener("orientationchange", resize, { passive: true });
+  new ResizeObserver(resize).observe(shell);
   window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("orientationchange", resize, { passive: true });
   resize();
 
-  async function boot() {
-    if (booting || library) return;
-    booting = true;
-    try {
-      const catalog = await catalogFromFiles("/assets/3d/");
-      library = new Library(catalog, new GLTFLoader());
-    } catch (error) {
-      console.error("[Rift Arena 3D] Asset catalog failed; keeping sprite renderer.", error);
-      canvas.remove();
-      window.RiftArena3DActive = false;
-    } finally {
-      booting = false;
-    }
-  }
-
-  async function createFighter(index, id) {
-    const look = CHARACTER_LOOKS[id] || CHARACTER_LOOKS.vanguard;
-    const model = await Character.create(library, look);
-    if (look.tool) await model.setTool(look.tool);
-    model.setHeight(HEIGHT);
-    model.holder.traverse((object) => {
-      if (object.isMesh) {
-        object.castShadow = true;
-        object.receiveShadow = true;
+  async function createFighter(index, characterId) {
+    const file = MODEL_FILES[characterId] || MODEL_FILES.vanguard;
+    const gltf = await loader.loadAsync(PACK + file);
+    const holder = new THREE.Group();
+    const model = gltf.scene;
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3();
+    bounds.getSize(size);
+    const scale = MODEL_HEIGHT / Math.max(0.01, size.y);
+    model.scale.setScalar(scale);
+    model.position.y = -bounds.min.y * scale;
+    model.traverse(object => {
+      if (!object.isMesh) return;
+      object.castShadow = true;
+      object.receiveShadow = true;
+      if (object.material) {
+        object.material.side = THREE.FrontSide;
+        object.material.needsUpdate = true;
       }
     });
-    scene.add(model.holder);
+    holder.add(model);
+    scene.add(holder);
+    const mixer = new THREE.AnimationMixer(model);
+    const clips = new Map(gltf.animations.map(clip => [clip.name, clip]));
     if (fighters[index]) {
       scene.remove(fighters[index].holder);
-      fighters[index].dispose();
+      fighters[index].mixer.stopAllAction();
     }
-    fighters[index] = { id, model, role: "" };
+    fighters[index] = { id: characterId, holder, mixer, clips, current: null, currentName: "" };
     lastRoles[index] = "";
-    lastAttackRefs[index] = null;
+    lastAttack[index] = null;
+  }
+
+  function playRole(entry, role, restart = false) {
+    const clipName = CLIPS[role] || CLIPS.idle;
+    const clip = entry.clips.get(clipName) || entry.clips.get("Idle");
+    if (!clip) return;
+    if (entry.currentName === clip.name && !restart) return;
+    const next = entry.mixer.clipAction(clip);
+    next.reset();
+    const oneShot = ["light", "heavy", "kick", "special", "hurt", "death", "fall"].includes(role);
+    next.setLoop(oneShot ? THREE.LoopOnce : THREE.LoopRepeat, oneShot ? 1 : Infinity);
+    next.clampWhenFinished = oneShot;
+    next.fadeIn(0.11).play();
+    if (entry.current && entry.current !== next) entry.current.fadeOut(0.11);
+    entry.current = next;
+    entry.currentName = clip.name;
   }
 
   async function syncFighters(game) {
-    const players = game.players || [];
-    if (players.length !== 2) {
+    if (!game.players || game.players.length !== 2) {
       active = false;
       window.RiftArena3DActive = false;
-      for (const item of fighters) if (item) item.model.holder.visible = false;
+      fighters.forEach(entry => { if (entry) entry.holder.visible = false; });
       return;
     }
-    const tasks = players.map((player, i) => {
-      if (fighters[i] && fighters[i].id === player.characterId) return Promise.resolve();
-      if (pendingFighters[i]) return pendingFighters[i];
-      pendingFighters[i] = createFighter(i, player.characterId).finally(() => { pendingFighters[i] = null; });
-      return pendingFighters[i];
+    const tasks = game.players.map((player, index) => {
+      if (fighters[index] && fighters[index].id === player.characterId) return Promise.resolve();
+      if (!pending[index]) pending[index] = createFighter(index, player.characterId).finally(() => { pending[index] = null; });
+      return pending[index];
     });
-    try {
-      await Promise.all(tasks);
-      active = fighters.every(Boolean);
-      window.RiftArena3DActive = active;
-      fighters.forEach(item => { if (item) item.model.holder.visible = active; });
-    } catch (error) {
-      console.error("[Rift Arena 3D] Fighter model failed; using original sprites.", error);
-      active = false;
-      window.RiftArena3DActive = false;
-    }
+    await Promise.all(tasks);
+    active = fighters.every(Boolean);
+    window.RiftArena3DActive = active;
+    fighters.forEach(entry => { if (entry) entry.holder.visible = active; });
   }
 
   function syncPose(player, index, dt) {
     const entry = fighters[index];
     if (!entry) return;
-    const model = entry.model;
     const x = (player.x - W / 2) / 80;
     const height = Math.max(0, (GROUND - player.y) / 80);
-    model.holder.position.set(x, height, index === 0 ? 0.04 : -0.04);
-    model.holder.rotation.y = player.facing >= 0 ? Math.PI / 2 : -Math.PI / 2;
-    model.holder.visible = true;
+    entry.holder.position.set(x, height, index === 0 ? 0.05 : -0.05);
+    entry.holder.rotation.y = player.facing >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    entry.holder.visible = true;
     shadows[index].position.x = x;
     shadows[index].material.opacity = Math.max(0.12, 0.34 - height * 0.12);
-    shadows[index].scale.set(1 - Math.min(0.28, height * 0.08), 0.32, 1);
+    shadows[index].scale.set(1 - Math.min(0.28, height * 0.08), 0.31, 1);
 
-    const role = roleFor(player);
-    const attackRef = player.attack || null;
-    const changed = role !== lastRoles[index] || (role === "light" || role === "heavy" || role === "kick" || role === "special") && attackRef !== lastAttackRefs[index];
-    if (changed) {
+    const role = ROLE_BY_STATE(player);
+    const isAttack = ["light", "heavy", "kick", "special"].includes(role);
+    const restart = role !== lastRoles[index] || (isAttack && player.attack !== lastAttack[index]);
+    if (restart) {
       lastRoles[index] = role;
-      lastAttackRefs[index] = attackRef;
-      model.playRole(role, { fade: 0.12, restart: true }).catch(error => console.warn("[Rift Arena 3D] Animation unavailable:", role, error));
+      lastAttack[index] = player.attack || null;
+      playRole(entry, role, true);
     }
-    model.update(dt);
+    entry.mixer.update(dt);
   }
 
-  async function tick(now) {
-    requestAnimationFrame(tick);
+  async function frame(now) {
     const app = window.RiftArena;
-    if (!app || !app.game) return;
+    if (!app || !app.game) {
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+      return;
+    }
     const game = app.game;
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
-    if (game.phase === "fight" || game.phase === "intro" || game.phase === "roundEnd") {
-      if (!library) await boot();
-      if (library) await syncFighters(game);
+    if (["fight", "intro", "roundEnd"].includes(game.phase)) {
+      try { await syncFighters(game); }
+      catch (error) {
+        console.error("[Rift Arena 3D] Model loading failed; falling back to the 2D fighter art.", error);
+        active = false;
+        window.RiftArena3DActive = false;
+      }
     }
     if (active && game.players && game.players.length === 2) {
       syncPose(game.players[0], 0, dt);
       syncPose(game.players[1], 1, dt);
     }
     renderer.render(scene, camera);
+    requestAnimationFrame(frame);
   }
-
-  requestAnimationFrame(tick);
+  requestAnimationFrame(frame);
 })();
