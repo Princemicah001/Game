@@ -11,9 +11,15 @@ cp "$ROOT_DIR/index.html" "$DIST_DIR/index.html"
 cp "$ROOT_DIR/src/game.js" "$DIST_DIR/src/game.js"
 cp "$ROOT_DIR/src/styles.css" "$DIST_DIR/src/styles.css"
 
-# Repository pixel UI kit used by the title screen and touch HUD.
-mkdir -p "$DIST_DIR/Freebuttons/Freebuttons"
-cp "$ROOT_DIR"/Freebuttons/Freebuttons/*.png "$DIST_DIR/Freebuttons/Freebuttons/"
+# Gilded Night pixel UI — copy the sprite components used by the interface.
+UI_SOURCE="$ROOT_DIR/gilded-night-ui-free-starter-1.0.2"
+UI_TARGET="$DIST_DIR/gilded-night-ui-free-starter-1.0.2"
+for DIRECTORY in frames controls icons; do mkdir -p "$UI_TARGET/$DIRECTORY"; done
+for FILE in frames/panel_night.png frames/divider.png controls/button_normal.png controls/button_hover.png controls/button_pressed.png controls/bar_frame.png controls/bar_health.png controls/bar_mana.png controls/slot.png icons/sword.png icons/shield.png; do
+  [[ -f "$UI_SOURCE/$FILE" ]] || { echo "Missing Gilded Night UI asset: $FILE" >&2; exit 1; }
+  mkdir -p "$UI_TARGET/$(dirname "$FILE")"
+  cp "$UI_SOURCE/$FILE" "$UI_TARGET/$FILE"
+done
 
 # FreeKnight sheets — Vanguard and Warden.
 SHEETS=(Idle Run Jump Crouch Attack Attack2 AttackCombo AttackComboNoMovement Hit Death)
