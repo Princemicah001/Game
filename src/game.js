@@ -383,14 +383,14 @@
   }
 
   function setTouchControls() {
-    const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const isTouch = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (navigator.maxTouchPoints || 0) > 0;
     document.body.classList.toggle("touch-device", !!isTouch);
     const playablePhase = game.phase === "intro" || game.phase === "fight";
     ui.controls.hidden = !isTouch || !playablePhase;
   }
 
   async function requestMobileLandscape() {
-    const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const isTouch = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (navigator.maxTouchPoints || 0) > 0;
     if (!isTouch) return;
 
     try {
@@ -1478,7 +1478,7 @@
   });
 
   document.getElementById("fullscreenButton").addEventListener("click", async () => {
-    const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const isTouch = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (navigator.maxTouchPoints || 0) > 0;
     if (isTouch && !document.fullscreenElement) {
       await requestMobileLandscape();
       return;
