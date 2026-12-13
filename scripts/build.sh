@@ -51,7 +51,7 @@ for FILE in controls/button_normal.png controls/button_hover.png controls/button
 done
 
 # FreeKnight sheets — Vanguard and Warden.
-SHEETS=(Idle Run Jump Crouch Attack Attack2 AttackCombo AttackComboNoMovement Hit Death)
+SHEETS=(Idle Run Jump Crouch Attack Attack2 AttackCombo AttackComboNoMovement Dash Roll Fall CrouchAttack Hit Death)
 for COLOUR in Colour1 Colour2; do
   SOURCE_DIR="$ROOT_DIR/FreeKnight_v1/$COLOUR/NoOutline/120x80_PNGSheets"
   TARGET_DIR="$DIST_DIR/FreeKnight_v1/$COLOUR/NoOutline/120x80_PNGSheets"
@@ -78,6 +78,26 @@ for CHARACTER in Goblin Skeleton; do
     SOURCE_FILE="$SOURCE_DIR/$SHEET"
     [[ -f "$SOURCE_FILE" ]] || { echo "Missing character sheet: $SOURCE_FILE" >&2; exit 1; }
     cp "$SOURCE_FILE" "$TARGET_DIR/"
+  done
+done
+
+# Additional monster attacks used by the sprite fallback renderer.
+for VERSION in "Monster_Creatures_Fantasy(Version 1.2)" "Monster_Creatures_Fantasy(Version 1.3)"; do
+  for CHARACTER in Goblin Skeleton; do
+    SOURCE_DIR="$ROOT_DIR/$VERSION/$CHARACTER"
+    TARGET_DIR="$DIST_DIR/$VERSION/$CHARACTER"
+    mkdir -p "$TARGET_DIR"
+    if [[ "$VERSION" == *"1.2"* ]]; then
+      FILES=("Attack2.png")
+    elif [[ "$CHARACTER" == "Goblin" ]]; then
+      FILES=("Attack3.png" "Bomb_sprite.png")
+    else
+      FILES=("Attack3.png" "Sword_sprite.png")
+    fi
+    for FILE in "${FILES[@]}"; do
+      [[ -f "$SOURCE_DIR/$FILE" ]] || { echo "Missing monster attack: $SOURCE_DIR/$FILE" >&2; exit 1; }
+      cp "$SOURCE_DIR/$FILE" "$TARGET_DIR/"
+    done
   done
 done
 
