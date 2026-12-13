@@ -17,6 +17,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     jump: "Jump_Full_Short",
     fall: "Jump_Full_Long",
     light: "Unarmed_Melee_Attack_Punch_A",
+    crouchLight: "Unarmed_Melee_Attack_Punch_B",
     heavy: "1H_Melee_Attack_Chop",
     kick: "Unarmed_Melee_Attack_Kick",
     special: "Spellcast_Shoot",
@@ -176,7 +177,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     shadows[index].scale.set(1 - Math.min(0.28, height * 0.08), 0.31, 1);
 
     const role = ROLE_BY_STATE(player);
-    const isAttack = ["light", "heavy", "kick", "special"].includes(role);
+    const isAttack = ["light", "crouchLight", "heavy", "kick", "special"].includes(role);
     const restart = role !== lastRoles[index] || (isAttack && player.attack !== lastAttack[index]);
     if (restart) {
       lastRoles[index] = role;
