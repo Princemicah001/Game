@@ -52,7 +52,7 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 | Signature ability | Numpad 0 (or number row 0) |
 | Guard | Enter |
 
-`Esc` pauses/resumes. `R` restarts the match. Touch movement and combat controls appear on mobile in landscape mode. Fullscreen is available from the top bar.
+`Esc` pauses/resumes. `R` restarts the match. Mobile gameplay requests fullscreen and locks to landscape where the browser supports the Screen Orientation API. A portrait prompt provides an Enter Landscape action and rotate-device fallback. The on-screen movement pad and combat buttons appear during play, use pointer capture, and are sized for touch.
 
 ## Gameplay systems
 
@@ -68,16 +68,16 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 - `FreeKnight_v1/Colour1` and `Colour2` — Vanguard and Warden.
 - `Monsters_Creatures_Fantasy/Goblin` and `Skeleton` — Grimtooth and Bonekeeper.
 - `Free Pixel Art Forest`, `Glacial-mountains-parallax-background_vnitti_v3` and `Free Pixel Art Hill` — selectable arenas.
-- `gilded-night-ui-free-starter-1.0.2` — live 16×16 pixel UI: nine-slice panels, buttons, framed health/mana bars, slots and sword/shield icons.
+- `pixelartvfx-dark-fantasy-ui-kit-cc0` — the live UI: 9-slice dark-fantasy buttons, champion slots, dialogue panels, and health/mana/HUD bars.
 - `Free Pixel Effects Pack` — animated weapon-impact, arcane-hit and freezing VFX.
 
-The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published. The live interface uses the supplied Gilded Night sprite assets directly, not stretched Freebuttons artwork.
+The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published. The live interface uses the supplied PixelArtVFX dark-fantasy sprites with their documented 9-slice margins. Normal, hover, selected, pressed, attack and confirm states have distinct contrast.
 
 ## Deploy to Render
 
-The repository includes `render.yaml` for a **Render Static Site**. The build script copies the Gilded Night sprites needed by the live interface.
+The repository includes `render.yaml` for a **Render Static Site**. The build script copies the PixelArtVFX sprites needed by the live interface.
 
-1. Merge the game pull request into `main`.
+1. Connect the repository's `main` branch.
 2. In Render, select **New → Blueprint** and connect `Princemicah001/Game`.
 3. Apply the detected `rift-arena` service.
 4. Render runs `bash scripts/build.sh` and publishes `dist/`.
