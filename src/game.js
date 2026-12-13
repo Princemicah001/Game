@@ -838,17 +838,32 @@
     }
   }
 
+  function buildSpecialData(player) {
+    const ability = player.character.special;
+    return {
+      ...ability,
+      animation: player.character.animations.special,
+      projectile: ability.type === "projectile",
+      special: true
+    };
+  }
+
   function startAttack(player, type) {
-    const data = ATTACKS[type];
-    if (!data || player.state === "ko" || player.stun > 0 || player.attack) return false;
+    if (player.state === "ko" || player.stun > 0 || player.attack) return false;
+    const data = type === "special" ? buildSpecialData(player) : ATTACKS[type];
+    if (!data) return false;
     if (type === "special" && player.meter < data.cost) return false;
     if (type === "special") player.meter -= data.cost;
-    player.attack = { type, data, elapsed: 0, hasHit: false, projectileFired: false };
+    player.attack = {
+      type, data, elapsed: 0, hasHit: false, projectileFired: false,
+      direction: player.facing, dashStarted: false
+    };
     player.state = "attack";
     player.stateTime = 0;
     player.blocking = false;
-    addParticles(player.x + player.facing * 18, player.y - 12, player.palette, 5, 90);
+    addParticles(player.x + player.facing * 18, player.y - 34, player.palette, type === "special" ? 10 : 5, type === "special" ? 140 : 90);
     playSound(type === "special" ? "special" : type);
+    updateHud();
     return true;
   }
 
@@ -864,9 +879,11 @@
   function applyHit(attacker, defender, data, isProjectile) {
     if (defender.invulnerable > 0 || defender.state === "ko") return;
     const incomingDirection = attacker.facing;
+    const rawDamage = data.damage * attacker.character.power / defender.character.defense;
+    const damage = Math.max(1, Math.round(rawDamage));
     const guarded = defender.blocking && defender.facing === -incomingDirection && defender.grounded;
     if (guarded) {
-      const blockedDamage = Math.max(1, Math.round(data.damage * 0.2));
+      const blockedDamage = Math.max(1, Math.round(damage * 0.2));
       defender.health = Math.max(0, defender.health - blockedDamage);
       defender.meter = clamp(defender.meter + 8, 0, 100);
       attacker.meter = clamp(attacker.meter + 3, 0, 100);
@@ -878,23 +895,30 @@
       game.shake = Math.max(game.shake, 0.12);
       playSound("block");
     } else {
-      defender.health = Math.max(0, defender.health - data.damage);
+      defender.health = Math.max(0, defender.health - damage);
       defender.meter = clamp(defender.meter + 4, 0, 100);
-      attacker.meter = clamp(attacker.meter + data.meter, 0, 100);
-      defender.stun = Math.max(defender.stun, data.stun);
+      attacker.meter = clamp(attacker.meter + (data.meter || 0), 0, 100);
+      defender.stun = Math.max(defender.stun, data.stun || 0.2);
       defender.state = "hurt";
       defender.stateTime = 0;
       defender.attack = null;
       defender.blocking = false;
       defender.hurtFlash = 0.24;
-      defender.vx = incomingDirection * data.knock;
+      defender.vx = incomingDirection * (data.knock || 100);
       if (data.lift > 0) defender.vy = -data.lift * 2.2;
+      if (data.slow) defender.freezeTimer = Math.max(defender.freezeTimer, data.slow);
+      if (data.poison) {
+        defender.poisonTimer = Math.max(defender.poisonTimer, data.poison);
+        defender.poisonTick = 0.35;
+      }
+      if (data.heal) attacker.health = Math.min(attacker.maxHealth, attacker.health + data.heal);
+      if (data.drainMeter) defender.meter = Math.max(0, defender.meter - data.drainMeter);
       attacker.combo = attacker.comboTimer > 0 ? attacker.combo + 1 : 1;
       attacker.comboTimer = 1.05;
-      addParticles(defender.x - defender.facing * 20, defender.y - rand(74, 126), attacker.palette, isProjectile ? 15 : 12, isProjectile ? 260 : 210);
-      game.shake = Math.max(game.shake, data.damage >= 12 ? 0.32 : 0.19);
-      game.hitStop = Math.max(game.hitStop, data.damage >= 12 ? 0.065 : 0.035);
-      playSound(data.damage >= 12 ? "heavy" : "hit");
+      addParticles(defender.x - defender.facing * 20, defender.y - rand(74, 126), data.colour || attacker.palette, isProjectile ? 15 : 12, isProjectile ? 260 : 210);
+      game.shake = Math.max(game.shake, damage >= 15 ? 0.34 : 0.19);
+      game.hitStop = Math.max(game.hitStop, damage >= 15 ? 0.07 : 0.035);
+      playSound(damage >= 12 ? "heavy" : "hit");
     }
     updateHud();
   }
@@ -909,23 +933,27 @@
       attack.projectileFired = true;
       game.projectiles.push({
         owner: player.id,
-        x: player.x + player.facing * 58,
+        x: player.x + attack.direction * 58,
         y: player.y - 108,
-        vx: player.facing * 720,
+        vx: attack.direction * (data.speed || 650),
         life: 2.1,
-        direction: player.facing,
+        direction: attack.direction,
         data,
-        colour: player.id === 0 ? "#f0a96c" : "#7ed8f2"
+        colour: data.colour || player.palette
       });
-      addParticles(player.x + player.facing * 55, player.y - 108, player.palette, 12, 160);
+      addParticles(player.x + attack.direction * 55, player.y - 108, data.colour || player.palette, 12, 160);
+    }
+
+    if (data.type === "dash" && attack.elapsed >= data.startup && attack.elapsed <= data.activeEnd && !attack.hasHit) {
+      player.x = clamp(player.x + attack.direction * data.dashSpeed * dt, 86, W - 86);
     }
 
     if (!attack.hasHit && attack.elapsed >= data.startup && attack.elapsed <= data.activeEnd && !data.projectile) {
       const dx = opponent.x - player.x;
       const distance = Math.abs(dx);
       const verticalDistance = Math.abs(opponent.y - player.y);
-      const inFront = Math.sign(dx || player.facing) === player.facing;
-      if (inFront && distance <= data.reach && verticalDistance < 108 && (opponent.y - player.y > -75)) {
+      const inFront = data.type === "dash" || Math.sign(dx || attack.direction) === attack.direction;
+      if (inFront && distance <= data.reach && verticalDistance < 112 && opponent.y - player.y > -90) {
         attack.hasHit = true;
         applyHit(player, opponent, data, false);
       }
@@ -944,8 +972,9 @@
       projectile.x += projectile.vx * dt;
       projectile.life -= dt;
       const target = game.players[projectile.owner === 0 ? 1 : 0];
-      const closeX = Math.abs(projectile.x - target.x) < 42;
-      const closeY = Math.abs(projectile.y - (target.y - 100)) < 70;
+      if (!target) continue;
+      const closeX = Math.abs(projectile.x - target.x) < 48;
+      const closeY = Math.abs(projectile.y - (target.y - 105)) < 78;
       if (closeX && closeY) {
         const source = game.players[projectile.owner];
         applyHit(source, target, projectile.data, true);
