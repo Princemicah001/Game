@@ -31,6 +31,15 @@ for FILE in "${UI_FILES[@]}"; do
   cp "$UI_SOURCE/$FILE" "$UI_TARGET/$FILE"
 done
 
+# Gilded Night control sprites and combat icons used by the mobile fight pad.
+GILDED_SOURCE="$ROOT_DIR/gilded-night-ui-free-starter-1.0.2"
+GILDED_TARGET="$DIST_DIR/gilded-night-ui-free-starter-1.0.2"
+for FILE in controls/button_normal.png controls/button_hover.png controls/button_pressed.png icons/sword.png icons/shield.png; do
+  [[ -f "$GILDED_SOURCE/$FILE" ]] || { echo "Missing touch-control UI sprite: $GILDED_SOURCE/$FILE" >&2; exit 1; }
+  mkdir -p "$GILDED_TARGET/$(dirname "$FILE")"
+  cp "$GILDED_SOURCE/$FILE" "$GILDED_TARGET/$FILE"
+done
+
 # FreeKnight sheets — Vanguard and Warden.
 SHEETS=(Idle Run Jump Crouch Attack Attack2 AttackCombo AttackComboNoMovement Hit Death)
 for COLOUR in Colour1 Colour2; do
