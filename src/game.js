@@ -232,8 +232,8 @@
 
 
   const ATTACKS = {
-    light: { label: "QUICK STRIKE", animation: "light", duration: 0.39, startup: 0.105, activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9, lift: 0, hitbox: { x: 26, y: -118, w: 78, h: 54 } },
-    heavy: { label: "POWER BREAK", animation: "heavy", duration: 0.68, startup: 0.245, activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13, lift: 24, hitbox: { x: 30, y: -132, w: 98, h: 76 } },
+    light: { label: "QUICK STRIKE", animation: "light", duration: 0.39, startup: 0.105, activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9, lift: 0, hitbox: { x: 26, y: -140, w: 78, h: 48 } },
+    heavy: { label: "POWER BREAK", animation: "heavy", duration: 0.68, startup: 0.245, activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13, lift: 24, hitbox: { x: 30, y: -140, w: 98, h: 55 } },
     kick: { label: "SWEEP KICK", animation: "kick", duration: 0.59, startup: 0.205, activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12, lift: 0, low: true, hitbox: { x: 28, y: -76, w: 118, h: 58 } }
   };
 
@@ -476,6 +476,7 @@
       poisonTimer: 0,
       poisonTick: 0,
       dashCooldown: 0,
+      dashTimer: 0,
       lastTapDirection: 0,
       lastTapTime: -1,
       name: character.name,
@@ -1353,6 +1354,9 @@
   }
   function updatePlayer(player, opponent, input, dt) {
     player.stateTime += dt;
+    player.dashTimer = Math.max(0, player.dashTimer - dt);
+    player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+    if (player.state === "dash" && player.dashTimer <= 0) { player.state = "idle"; player.stateTime = 0; }
     player.invulnerable = Math.max(0, player.invulnerable - dt);
     player.hurtFlash = Math.max(0, player.hurtFlash - dt);
     player.comboTimer = Math.max(0, player.comboTimer - dt);
@@ -1415,7 +1419,7 @@
         player.state = "idle";
         player.stateTime = 0;
       }
-    } else if (!player.attack && !player.blocking) {
+    } else if (!player.attack && !player.blocking && player.dashTimer <= 0) {
       if (justJumped && player.grounded) {
         player.vy = -590;
         player.grounded = false;
@@ -1428,12 +1432,13 @@
       const crouching = input.down && player.grounded && !input.jump;
       const slow = player.freezeTimer > 0 ? 0.56 : 1;
       const runSpeed = 315 * player.character.speed * slow;
-      player.dashCooldown = Math.max(0, player.dashCooldown - dt);
-      if (direction && player.grounded && player.dashCooldown <= 0) {
+      const directionPressed = (input.right && !player.previousInput.right) || (input.left && !player.previousInput.left);
+      if (direction && directionPressed && player.grounded && player.dashCooldown <= 0) {
         const now = game.elapsed;
         if (player.lastTapDirection === direction && now - player.lastTapTime < 0.27) {
           player.state = "dash";
           player.stateTime = 0;
+          player.dashTimer = 0.19;
           player.vx = direction * runSpeed * 2.05;
           player.invulnerable = Math.max(player.invulnerable, 0.13);
           player.dashCooldown = 0.62;
@@ -1498,8 +1503,8 @@
     if (game.players.length < 2) return;
     const a = game.players[0];
     const b = game.players[1];
-    if (Math.abs(a.y - b.y) > 95) return;
-    const minGap = 64;
+    if (Math.abs(a.y - b.y) > 170) return;
+    const minGap = 72;
     const dx = b.x - a.x;
     const distance = Math.abs(dx);
     if (distance < minGap) {
