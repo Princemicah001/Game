@@ -863,6 +863,12 @@
       attackInput(player, input);
     }
 
+    if (player.attack || player.stun > 0) {
+      // Attacks commit the fighter in place; hit reactions retain a short, decaying knockback.
+      const braking = player.stun > 0 ? 420 : 1650;
+      player.vx = approach(player.vx, 0, braking * dt);
+    }
+
     player.x += player.vx * dt;
     player.x = clamp(player.x, 86, W - 86);
 
