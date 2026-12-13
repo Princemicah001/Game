@@ -11,12 +11,22 @@ cp "$ROOT_DIR/index.html" "$DIST_DIR/index.html"
 cp "$ROOT_DIR/src/game.js" "$DIST_DIR/src/game.js"
 cp "$ROOT_DIR/src/styles.css" "$DIST_DIR/src/styles.css"
 
-# Gilded Night pixel UI — copy the sprite components used by the interface.
-UI_SOURCE="$ROOT_DIR/gilded-night-ui-free-starter-1.0.2"
-UI_TARGET="$DIST_DIR/gilded-night-ui-free-starter-1.0.2"
-for DIRECTORY in frames controls icons; do mkdir -p "$UI_TARGET/$DIRECTORY"; done
-for FILE in frames/panel_night.png frames/divider.png controls/button_normal.png controls/button_hover.png controls/button_pressed.png controls/bar_frame.png controls/bar_health.png controls/bar_mana.png controls/slot.png icons/sword.png icons/shield.png; do
-  [[ -f "$UI_SOURCE/$FILE" ]] || { echo "Missing Gilded Night UI asset: $FILE" >&2; exit 1; }
+# PixelArtVFX dark-fantasy UI — 9-slice buttons, panels, slots and fight bars.
+UI_SOURCE="$ROOT_DIR/pixelartvfx-dark-fantasy-ui-kit-cc0"
+UI_TARGET="$DIST_DIR/pixelartvfx-dark-fantasy-ui-kit-cc0"
+UI_FILES=(
+  buttons/ui-btn-secondary.png
+  buttons/ui-btn-confirm.png
+  buttons/ui-btn-danger.png
+  panels/ui-dialog-panel.png
+  panels/ui-hud-banner.png
+  bars/ui-hp-bar.png
+  bars/ui-mp-bar.png
+  slots/ui-slot-normal.png
+  slots/ui-slot-selected.png
+)
+for FILE in "\${UI_FILES[@]}"; do
+  [[ -f "$UI_SOURCE/$FILE" ]] || { echo "Missing PixelArtVFX UI asset: $FILE" >&2; exit 1; }
   mkdir -p "$UI_TARGET/$(dirname "$FILE")"
   cp "$UI_SOURCE/$FILE" "$UI_TARGET/$FILE"
 done
