@@ -11,47 +11,69 @@ cp "$ROOT_DIR/index.html" "$DIST_DIR/index.html"
 cp "$ROOT_DIR/src/game.js" "$DIST_DIR/src/game.js"
 cp "$ROOT_DIR/src/styles.css" "$DIST_DIR/src/styles.css"
 
-# The game uses this repository button/icon atlas in the menu and touch HUD.
+# Repository pixel UI kit used by the title screen and touch HUD.
 mkdir -p "$DIST_DIR/Freebuttons/Freebuttons"
 cp "$ROOT_DIR"/Freebuttons/Freebuttons/*.png "$DIST_DIR/Freebuttons/Freebuttons/"
 
+# FreeKnight sheets — Vanguard and Warden.
 SHEETS=(Idle Run Jump Crouch Attack Attack2 AttackCombo AttackComboNoMovement Hit Death)
-
 for COLOUR in Colour1 Colour2; do
   SOURCE_DIR="$ROOT_DIR/FreeKnight_v1/$COLOUR/NoOutline/120x80_PNGSheets"
   TARGET_DIR="$DIST_DIR/FreeKnight_v1/$COLOUR/NoOutline/120x80_PNGSheets"
   mkdir -p "$TARGET_DIR"
-
   for SHEET in "${SHEETS[@]}"; do
     SOURCE_FILE="$SOURCE_DIR/_${SHEET}.png"
-    if [[ ! -f "$SOURCE_FILE" ]]; then
-      echo "Missing required character sheet: $SOURCE_FILE" >&2
-      exit 1
-    fi
+    [[ -f "$SOURCE_FILE" ]] || { echo "Missing character sheet: $SOURCE_FILE" >&2; exit 1; }
     cp "$SOURCE_FILE" "$TARGET_DIR/"
   done
 done
 
+# Animated monsters — Grimtooth and Bonekeeper.
+MONSTER_ROOT="$ROOT_DIR/Monsters_Creatures_Fantasy"
+for CHARACTER in Goblin Skeleton; do
+  SOURCE_DIR="$MONSTER_ROOT/$CHARACTER"
+  TARGET_DIR="$DIST_DIR/Monsters_Creatures_Fantasy/$CHARACTER"
+  mkdir -p "$TARGET_DIR"
+  if [[ "$CHARACTER" == "Goblin" ]]; then
+    CHARACTER_SHEETS=("Idle.png" "Run.png" "Attack.png" "Take Hit.png" "Death.png")
+  else
+    CHARACTER_SHEETS=("Idle.png" "Walk.png" "Attack.png" "Take Hit.png" "Death.png" "Shield.png")
+  fi
+  for SHEET in "${CHARACTER_SHEETS[@]}"; do
+    SOURCE_FILE="$SOURCE_DIR/$SHEET"
+    [[ -f "$SOURCE_FILE" ]] || { echo "Missing character sheet: $SOURCE_FILE" >&2; exit 1; }
+    cp "$SOURCE_FILE" "$TARGET_DIR/"
+  done
+done
+
+# Three playable environments.
 FOREST_SOURCE="$ROOT_DIR/Free Pixel Art Forest/Preview/Background.png"
 FOREST_TARGET="$DIST_DIR/Free Pixel Art Forest/Preview"
 mkdir -p "$FOREST_TARGET"
-if [[ ! -f "$FOREST_SOURCE" ]]; then
-  echo "Missing forest background: $FOREST_SOURCE" >&2
-  exit 1
-fi
+[[ -f "$FOREST_SOURCE" ]] || { echo "Missing forest background: $FOREST_SOURCE" >&2; exit 1; }
 cp "$FOREST_SOURCE" "$FOREST_TARGET/"
 
 GLACIER_ROOT="$ROOT_DIR/Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti"
 GLACIER_TARGET="$DIST_DIR/Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti"
-mkdir -p "$GLACIER_TARGET/Layers"
-
 for FILE in background_glacial_mountains.png Layers/clouds_mg_1.png; do
-  if [[ ! -f "$GLACIER_ROOT/$FILE" ]]; then
-    echo "Missing glacier asset: $GLACIER_ROOT/$FILE" >&2
-    exit 1
-  fi
+  [[ -f "$GLACIER_ROOT/$FILE" ]] || { echo "Missing glacier asset: $GLACIER_ROOT/$FILE" >&2; exit 1; }
   mkdir -p "$GLACIER_TARGET/$(dirname "$FILE")"
   cp "$GLACIER_ROOT/$FILE" "$GLACIER_TARGET/$FILE"
+done
+
+HILLS_SOURCE="$ROOT_DIR/Free Pixel Art Hill/PREVIEWS/Hills Free (update 3.0).png"
+HILLS_TARGET="$DIST_DIR/Free Pixel Art Hill/PREVIEWS"
+mkdir -p "$HILLS_TARGET"
+[[ -f "$HILLS_SOURCE" ]] || { echo "Missing hill background: $HILLS_SOURCE" >&2; exit 1; }
+cp "$HILLS_SOURCE" "$HILLS_TARGET/"
+
+# Animated hit, arcane and frost effects from the repository effects pack.
+EFFECT_SOURCE="$ROOT_DIR/Free Pixel Effects Pack"
+EFFECT_TARGET="$DIST_DIR/Free Pixel Effects Pack"
+mkdir -p "$EFFECT_TARGET"
+for FILE in 10_weaponhit_spritesheet.png 5_magickahit_spritesheet.png 19_freezing_spritesheet.png; do
+  [[ -f "$EFFECT_SOURCE/$FILE" ]] || { echo "Missing combat effect: $EFFECT_SOURCE/$FILE" >&2; exit 1; }
+  cp "$EFFECT_SOURCE/$FILE" "$EFFECT_TARGET/"
 done
 
 echo "Rift Arena static build ready: $DIST_DIR"
