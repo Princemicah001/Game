@@ -205,6 +205,12 @@
     return image;
   }
 
+  const EFFECT_SHEETS = {
+    impact: loadImage("Free Pixel Effects Pack/10_weaponhit_spritesheet.png"),
+    arcane: loadImage("Free Pixel Effects Pack/5_magickahit_spritesheet.png"),
+    frost: loadImage("Free Pixel Effects Pack/19_freezing_spritesheet.png")
+  };
+
   const characterSheets = {};
   Object.values(ROSTER).forEach(character => {
     characterSheets[character.id] = {};
@@ -268,6 +274,7 @@
     players: [],
     projectiles: [],
     particles: [],
+    effects: [],
     timer: 99,
     round: 1,
     wins: [0, 0],
@@ -345,6 +352,7 @@
     ];
     game.projectiles = [];
     game.particles = [];
+    game.effects = [];
     game.introTimer = 3.15;
     game.phase = "intro";
     game.aiTimer = 0.18;
@@ -710,6 +718,49 @@
     }
   }
 
+  function spawnSpriteEffect(type, x, y, scale) {
+    const image = EFFECT_SHEETS[type] || EFFECT_SHEETS.impact;
+    if (!image) return;
+    const frameWidth = 100;
+    const frameHeight = 100;
+    const columns = Math.max(1, Math.floor(image.naturalWidth / frameWidth));
+    const rows = Math.max(1, Math.floor(image.naturalHeight / frameHeight));
+    game.effects.push({
+      type, image, x, y, elapsed: 0,
+      frameWidth, frameHeight,
+      frameCount: columns * rows,
+      fps: type === "frost" ? 36 : 30,
+      scale: scale || 1.15
+    });
+  }
+
+  function drawSpriteEffects(dt) {
+    for (let i = game.effects.length - 1; i >= 0; i--) {
+      const effect = game.effects[i];
+      if (!effect.image.ready) continue;
+      effect.elapsed += dt;
+      const frame = Math.floor(effect.elapsed * effect.fps);
+      if (frame >= effect.frameCount) {
+        game.effects.splice(i, 1);
+        continue;
+      }
+      const columns = Math.floor(effect.image.naturalWidth / effect.frameWidth);
+      const sx = (frame % columns) * effect.frameWidth;
+      const sy = Math.floor(frame / columns) * effect.frameHeight;
+      const progress = frame / effect.frameCount;
+      ctx.save();
+      ctx.globalAlpha = progress > 0.82 ? clamp((1 - progress) / 0.18, 0, 1) : 1;
+      ctx.imageSmoothingEnabled = false;
+      const size = 100 * effect.scale;
+      ctx.drawImage(
+        effect.image,
+        sx, sy, effect.frameWidth, effect.frameHeight,
+        effect.x - size / 2, effect.y - size / 2, size, size
+      );
+      ctx.restore();
+    }
+  }
+
   function addParticles(x, y, colour, count, speed) {
     for (let i = 0; i < count; i++) {
       const angle = rand(-Math.PI, Math.PI);
@@ -796,6 +847,7 @@
       sorted.forEach(drawFighter);
     }
     drawProjectiles();
+    drawSpriteEffects(dt);
     drawParticles(dt);
     drawFightEffects();
     ctx.restore();
@@ -892,6 +944,7 @@
       defender.stateTime = 0;
       defender.hurtFlash = 0.12;
       addParticles(defender.x - defender.facing * 24, defender.y - 98, "#9ed9ed", 8, 150);
+      spawnSpriteEffect("impact", defender.x - defender.facing * 8, defender.y - 104, 0.92);
       game.shake = Math.max(game.shake, 0.12);
       playSound("block");
     } else {
@@ -916,6 +969,8 @@
       attacker.combo = attacker.comboTimer > 0 ? attacker.combo + 1 : 1;
       attacker.comboTimer = 1.05;
       addParticles(defender.x - defender.facing * 20, defender.y - rand(74, 126), data.colour || attacker.palette, isProjectile ? 15 : 12, isProjectile ? 260 : 210);
+      const effectType = data.slow ? "frost" : data.special ? "arcane" : "impact";
+      spawnSpriteEffect(effectType, defender.x - defender.facing * 7, defender.y - 105, data.special ? 1.3 : 1.08);
       game.shake = Math.max(game.shake, damage >= 15 ? 0.34 : 0.19);
       game.hitStop = Math.max(game.hitStop, damage >= 15 ? 0.07 : 0.035);
       playSound(damage >= 12 ? "heavy" : "hit");
