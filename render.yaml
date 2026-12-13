@@ -1,10 +1,10 @@
 services:
   - type: web
     name: rift-arena
-    runtime: static
+    runtime: node
+    plan: free
     branch: main
     autoDeployTrigger: commit
-    buildCommand: bash scripts/build.sh
-    staticPublishPath: dist
-    previews:
-      generation: automatic
+    buildCommand: bash scripts/build.sh && npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /health
