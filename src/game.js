@@ -298,6 +298,7 @@
   let netSeat = 0;
   let netRemoteInput = emptyInput();
   let netSequence = 0;
+  let netStartAt = 0;
   let netLastSend = 0;
   let netSearching = false;
 
@@ -373,6 +374,7 @@
         netSeat = Number(message.seat) === 1 ? 1 : 0;
         netRemoteInput = emptyInput();
         netSequence = 0;
+        netStartAt = Number(message.startAt) || 0;
         game.mode = "online";
         game.selected = Array.isArray(message.fighters) ? message.fighters : game.selected;
         game.stage = STAGES[message.stage] ? message.stage : "forest";
@@ -494,7 +496,8 @@
     game.projectiles = [];
     game.particles = [];
     game.effects = [];
-    game.introTimer = 3.15;
+    game.introTimer = netStartAt ? Math.max(0.1, (netStartAt - Date.now()) / 1000) : 3.15;
+    netStartAt = 0;
     game.phase = "intro";
     game.aiTimer = 0.18;
     game.aiInput = emptyInput();
