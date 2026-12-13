@@ -346,8 +346,8 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
  .arena-shell{width:100%;height:100dvh;min-height:0;border:0}
  .select-screen{padding:6px 9px;grid-template-rows:25px 34px minmax(0,1fr) 76px;gap:4px}
  .touch-controls:not([hidden]){display:flex}
- .touch-movement{grid-template-columns:repeat(3,clamp(43px,7.2vh,62px));grid-template-rows:repeat(2,clamp(38px,6.8vh,58px));gap:4px}
- .touch-actions{grid-template-columns:repeat(3,clamp(58px,9vw,82px));grid-template-rows:repeat(2,clamp(37px,6.5vh,54px));gap:4px}
+ .touch-movement{grid-template-columns:repeat(3,clamp(48px,9vh,64px));grid-template-rows:repeat(2,clamp(46px,10.5vh,62px));gap:4px}
+ .touch-actions{grid-template-columns:repeat(3,clamp(64px,8.5vw,84px));grid-template-rows:repeat(2,clamp(42px,9.2vh,58px));gap:4px}
  .touch-controls{padding:0 max(12px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right))}
  .touch-key{font-size:clamp(16px,2.6vh,22px)}
  .touch-action{font-size:clamp(9px,1.7vh,12px)}
