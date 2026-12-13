@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: rift-arena
+    name: rift-arena-multiplayer
     runtime: node
     plan: free
     branch: main
