@@ -1,26 +1,39 @@
 # Rift Arena
 
-A responsive, landscape-first, browser-based 2D fighting game built directly on the pixel-art assets in this repository. It uses the Canvas 2D API and has no runtime dependencies, build step, account system, or backend.
+Rift Arena is a landscape-first, browser-based 2D fighting game built with the Canvas 2D API. It has no runtime dependencies, build framework, backend, or account requirement for local play.
 
 ## Run locally
 
-From the repository root, serve the files over HTTP:
+Serve the repository root over HTTP:
 
 ```bash
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`. A static host such as GitHub Pages can serve the same files. Use an HTTP server rather than opening `index.html` as a `file://` URL so browsers can load the sprite sheets and backgrounds consistently.
+Open `http://localhost:8080`. A static host can serve the same files. Use HTTP instead of `file://` so sprite sheets and backgrounds load consistently.
 
-## Play
+## Game modes
 
-**Arcade:** player versus CPU, with Standard, Veteran, and Elite difficulty.
+- **Arcade:** choose a fighter and challenge the CPU on Standard, Veteran, or Elite difficulty.
+- **Versus:** two local players share one keyboard.
+- **Match format:** Best of 3 or Best of 5.
+- **Round rules:** players switch their starting sides after every round. The first fighter to win the required number of rounds takes the match.
 
-**Versus:** two local players on one keyboard.
+## Fighter roster
+
+| Fighter | Style | Signature ability |
+|---|---|---|
+| The Vanguard | Balanced breaker | **Rift Breaker** — a close-range ground rupture with launch and knockback. |
+| The Warden | Defensive control | **Frost Lance** — a ranged bolt that slows movement on impact. |
+| Grimtooth | Rush and mobility | **Venom Rush** — a fast lunge that applies damage over time. |
+| Bonekeeper | Endurance and drain | **Soul Siphon** — a soul projectile that restores the user's health and drains opponent meter. |
+
+Fighters have individual sprite sheets, maximum health, movement speed, damage and defence modifiers. Signature abilities consume Rift meter, earned by landing hits or defending.
+
+## Controls
 
 ### Player 1
-
-| Action | Keyboard |
+| Action | Key |
 |---|---|
 | Move | A / D |
 | Jump | W |
@@ -28,74 +41,61 @@ Open `http://localhost:8080`. A static host such as GitHub Pages can serve the s
 | Quick strike | F |
 | Heavy strike | G |
 | Kick | H |
-| Special projectile | J |
+| Signature ability | J |
 | Guard | K |
 
 ### Player 2
-
-| Action | Keyboard |
+| Action | Key |
 |---|---|
 | Move | Arrow keys |
 | Quick / heavy / kick | Numpad 1 / 2 / 3 (or number row 1 / 2 / 3) |
-| Special projectile | Numpad 0 (or number row 0) |
+| Signature ability | Numpad 0 (or number row 0) |
 | Guard | Enter |
 
-`Esc` pauses/resumes. `R` restarts the match. Mobile devices display touch movement and combat controls in landscape orientation for Arcade mode. Local Versus uses both keyboard layouts; the fullscreen control is available in the top bar.
+`Esc` pauses/resumes. `R` restarts the match. Touch movement and combat controls appear on mobile in landscape mode. Fullscreen is available from the top bar.
 
 ## Gameplay systems
 
-- Capped delta-time animation loop with movement, gravity, jumping, stage bounds, facing, and player body separation.
-- Sprite-sheet animation using the FreeKnight 120×80 frame sheets for idle, run, jump, crouch, attacks, hit reactions, and knockouts.
-- Startup, active, and recovery windows for each attack, with range checks, damage, hit-stun, knockback, launch, guard reduction, combo count, hit-stop, screen shake, and impact particles.
-- Meter gain through combat and a meter-costing ranged special attack.
-- CPU behavior with adjustable reaction time, attack selection, approach/spacing, and defensive responses.
-- Best-of-three rounds, 99-second timer, round announcements, match result, rematch, pause, synthesized optional sound effects, and forest/glacial stages.
+- Delta-time movement, gravity, jumping, crouching, stage bounds and fighter spacing.
+- Per-character animation sheets, attack startup and recovery, contact checks, damage, guard mitigation, hit-stun, launch, knockback and combo count.
+- Character-specific special attacks, projectile movement, poison damage over time, slow effects, healing and meter drain.
+- CPU spacing, approach, attack selection, defence, reaction times and difficulty profiles.
+- 99-second rounds, round wins, best-of-three/five match completion, side switching, pause, rematch, hit-stop, impact particles, screen shake and synthesized sound effects.
+- Three selectable environments: The Wilds, Frostfall and Ember Hills.
 
-## Asset paths used
+## Assets used
 
-- `FreeKnight_v1/Colour1/NoOutline/120x80_PNGSheets/` — Player 1 animation sheets.
-- `FreeKnight_v1/Colour2/NoOutline/120x80_PNGSheets/` — Player 2 animation sheets.
-- `Free Pixel Art Forest/Preview/Background.png` — The Wilds stage.
-- `Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/` — Frostfall stage layers.
-- `Freebuttons/Freebuttons/` — pixel button states, menu indicators, and mobile control textures.
+- `FreeKnight_v1/Colour1` and `Colour2` — Vanguard and Warden.
+- `Monsters_Creatures_Fantasy/Goblin` and `Skeleton` — Grimtooth and Bonekeeper.
+- `Free Pixel Art Forest`, `Glacial-mountains-parallax-background_vnitti_v3` and `Free Pixel Art Hill` — selectable arenas.
+- `Freebuttons/Freebuttons` — pixel UI button and icon sheets.
 
-The rest of the repository's asset packs are preserved and untouched. Missing or unsupported optional sprite sheets fall back to a simple drawn fighter so the game loop remains functional.
-
-## Project files
-
-- `index.html` — game entry point and interface.
-- `src/styles.css` — responsive interface and mobile layout.
-- `src/game.js` — rendering, combat simulation, input, AI, rounds, and sound.
-
-## Notes
-
-This is an original game implementation inspired by classic 2D fighting games; it does not use Mortal Kombat characters, branding, or proprietary code.
+The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published.
 
 ## Deploy to Render
 
-This repository includes a Render Blueprint file named render.yaml. The service is a **Static Site**; the game does not require a Node/Python web server, database, environment variables, or a paid compute instance.
+The repository includes `render.yaml` for a **Render Static Site**.
 
-### Deploy using the Blueprint (recommended)
+1. Merge the game pull request into `main`.
+2. In Render, select **New → Blueprint** and connect `Princemicah001/Game`.
+3. Apply the detected `rift-arena` service.
+4. Render runs `bash scripts/build.sh` and publishes `dist/`.
 
-1. Merge the game pull request into main.
-2. Sign in to https://dashboard.render.com/.
-3. Select **New → Blueprint** and connect Princemicah001/Game.
-4. Select the main branch. Render detects render.yaml and proposes the rift-arena static site.
-5. Review and apply the Blueprint. Render runs bash scripts/build.sh, then publishes dist/.
-6. Open the onrender.com URL shown on the new Static Site.
-
-The build script copies only the HTML, CSS, game engine, the two character palettes' required sprite sheets, and the stage images into dist/. The original asset library stays in the Git repository but is not all uploaded to the public site.
-
-### Manual Static Site settings
-
-When creating a Static Site manually, use:
+Manual Static Site settings:
 
 | Setting | Value |
 |---|---|
-| Repository | Princemicah001/Game |
-| Branch | main |
-| Root Directory | Leave blank |
-| Build Command | bash scripts/build.sh |
-| Publish Directory | dist |
+| Branch | `main` |
+| Root directory | Blank |
+| Build command | `bash scripts/build.sh` |
+| Publish directory | `dist` |
 
-Every commit to main triggers a fresh build and deploy. The Blueprint also enables automatic pull-request previews.
+No server, database, secrets or environment variables are needed for the current local/CPU game. A future online multiplayer mode should use a separate WebSocket game service while keeping this client as a Static Site.
+
+## External art / UI sources
+
+Additional packs worth considering are listed in the project discussion. Check each pack's licence before adding its files to the repository or redistributing them in a game build.
+
+## Credits and licence notes
+
+The included forest background's own licence requires appropriate attribution and prohibits redistributing the source pack as a standalone asset. The hill pack also prohibits redistributing its source files as a separate asset pack. Retain their original licence files and credits when publishing the game.
