@@ -44,15 +44,16 @@ function send(ws, message) {
 function leaveQueue(ws) {
   if (waiting && waiting.ws === ws) waiting = null;
 }
-function closeRoom(client, reason) {
-  if (!client.room) return;
-  const room = rooms.get(client.room);
-  client.room = null;
+function closeRoom(ws, reason) {
+  const roomId = ws.clientRoom;
+  if (!roomId) return;
+  const room = rooms.get(roomId);
+  ws.clientRoom = null;
   if (!room) return;
-  const other = room.clients.find(item => item !== client);
   rooms.delete(room.id);
+  const other = room.clients.find(item => item.ws !== ws);
   if (other) {
-    other.room = null;
+    other.ws.clientRoom = null;
     send(other.ws, { type: "opponent-left", reason: reason || "Opponent disconnected" });
   }
 }
@@ -102,7 +103,7 @@ wss.on("connection", ws => {
     try { msg = JSON.parse(raw.toString()); } catch { return; }
     if (!msg || typeof msg.type !== "string") return;
     if (msg.type === "queue") {
-      if (ws.clientRoom) closeRoom({ room: ws.clientRoom, ws }, "Player re-queued");
+      if (ws.clientRoom) closeRoom(ws, "Player re-queued");
       queuePlayer(ws, msg);
     } else if (msg.type === "cancel") {
       leaveQueue(ws);
@@ -120,12 +121,12 @@ wss.on("connection", ws => {
       send(peer.ws, { type: "input", seat, seq: Number(msg.seq) || 0, input });
     } else if (msg.type === "leave") {
       leaveQueue(ws);
-      closeRoom({ room: ws.clientRoom, ws }, "Player left the match");
+      closeRoom(ws, "Player left the match");
     }
   });
   ws.on("close", () => {
     leaveQueue(ws);
-    if (ws.clientRoom) closeRoom({ room: ws.clientRoom, ws }, "Opponent disconnected");
+    if (ws.clientRoom) closeRoom(ws, "Opponent disconnected");
   });
   ws.on("error", () => {});
 });
