@@ -7,6 +7,7 @@
   <meta name="description" content="Rift Arena — a dark fantasy pixel-art fighting game.">
   <title>Rift Arena — Champions of the Rift</title>
   <link rel="stylesheet" href="src/styles.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
   <script src="src/game.js" defer></script>
 </head>
 <body>
@@ -144,5 +145,6 @@
     </main>
     <div class="rotate-warning"><div class="rotate-icon">↻</div><strong>PLAY IN LANDSCAPE</strong><span>Turn your phone sideways for the full arena and touch controls.</span><button id="rotateButton" type="button">ENTER LANDSCAPE</button></div>
   </div>
+  <script type="module" src="src/arena3d.js"></script>
 </body>
 </html>
