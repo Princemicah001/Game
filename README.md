@@ -69,6 +69,7 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 - `Monsters_Creatures_Fantasy/Goblin` and `Skeleton` — Grimtooth and Bonekeeper.
 - `Free Pixel Art Forest`, `Glacial-mountains-parallax-background_vnitti_v3` and `Free Pixel Art Hill` — selectable arenas.
 - `Freebuttons/Freebuttons` — pixel UI button and icon sheets.
+- `Free Pixel Effects Pack` — animated weapon-impact, arcane-hit and freezing VFX.
 
 The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published.
 
@@ -98,4 +99,4 @@ Additional packs worth considering are listed in the project discussion. Check e
 
 ## Credits and licence notes
 
-The included forest background's own licence requires appropriate attribution and prohibits redistributing the source pack as a standalone asset. The hill pack also prohibits redistributing its source files as a separate asset pack. Retain their original licence files and credits when publishing the game.
+The forest artwork is by **Eder Muniz**; its licence permits commercial game use but requires credit and prohibits redistributing the source asset pack separately. The hill artwork is also by Eder Muniz and prohibits redistribution of the source pack as a standalone asset. The effects pack is public domain. Keep the original licence/readme files in the repository and credit Eder Muniz in the published game's credits.
