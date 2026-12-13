@@ -11,6 +11,10 @@ cp "$ROOT_DIR/index.html" "$DIST_DIR/index.html"
 cp "$ROOT_DIR/src/game.js" "$DIST_DIR/src/game.js"
 cp "$ROOT_DIR/src/styles.css" "$DIST_DIR/src/styles.css"
 
+# The game uses this repository button/icon atlas in the menu and touch HUD.
+mkdir -p "$DIST_DIR/Freebuttons/Freebuttons"
+cp "$ROOT_DIR"/Freebuttons/Freebuttons/*.png "$DIST_DIR/Freebuttons/Freebuttons/"
+
 SHEETS=(Idle Run Jump Crouch Attack Attack2 AttackCombo AttackComboNoMovement Hit Death)
 
 for COLOUR in Colour1 Colour2; do
