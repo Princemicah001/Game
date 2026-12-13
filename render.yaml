@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: rift-arena
+    runtime: static
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: bash scripts/build.sh
+    staticPublishPath: dist
+    previews:
+      generation: automatic
