@@ -544,6 +544,7 @@
       ui.controlHint.textContent = "P1: WASD + F/G/H/J/K     P2: ARROWS + NUMPAD 1/2/3/0 + ENTER";
     }
     setTouchControls();
+    playCombatMusic();
     playSound("start");
   }
 
@@ -1080,40 +1081,43 @@
     if (game.phase === "menu") renderSelectionPreviews();
   }
 
+  const SOUND_BANK = {
+    light: "assets/audio/paddle-hit.ogg",
+    heavy: "assets/audio/brick-hit.ogg",
+    hit: "assets/audio/brick-hit.ogg",
+    block: "assets/audio/paddle-hit.ogg",
+    special: "assets/audio/laser.ogg",
+    start: "assets/audio/ui-click.ogg",
+    win: "assets/audio/brick-break.ogg"
+  };
+
   function playSound(type) {
     if (!game.soundOn) return;
+    const source = SOUND_BANK[type] || SOUND_BANK.hit;
     try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      if (!game.audio) game.audio = new AudioContext();
-      if (game.audio.state === "suspended") game.audio.resume();
-      const audio = game.audio;
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      const now = audio.currentTime;
-      const presets = {
-        light: [190, 95, 0.075, "triangle"],
-        heavy: [125, 55, 0.13, "sawtooth"],
-        block: [350, 210, 0.06, "square"],
-        special: [420, 105, 0.22, "sawtooth"],
-        start: [240, 520, 0.18, "triangle"],
-        hit: [155, 72, 0.12, "square"],
-        win: [330, 660, 0.25, "triangle"]
-      };
-      const preset = presets[type] || presets.hit;
-      oscillator.type = preset[3];
-      oscillator.frequency.setValueAtTime(preset[0], now);
-      oscillator.frequency.exponentialRampToValueAtTime(Math.max(35, preset[1]), now + preset[2]);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(type === "hit" || type === "heavy" ? 0.12 : 0.065, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + preset[2]);
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-      oscillator.start(now);
-      oscillator.stop(now + preset[2] + 0.02);
+      const sound = new Audio(source);
+      sound.preload = "auto";
+      sound.volume = type === "special" || type === "win" ? 0.72 : 0.56;
+      sound.play().catch(() => {});
     } catch (_) {
-      // Audio is optional; the fight remains playable when a browser blocks it.
+      // Audio is optional; combat remains playable when a browser blocks media.
     }
+  }
+
+  function playCombatMusic() {
+    if (!game.soundOn) return;
+    try {
+      if (!game.music) {
+        game.music = new Audio("assets/audio/music-game.ogg");
+        game.music.loop = true;
+        game.music.volume = 0.24;
+      }
+      if (game.music.paused) game.music.play().catch(() => {});
+    } catch (_) {}
+  }
+
+  function stopCombatMusic() {
+    if (game.music && !game.music.paused) game.music.pause();
   }
 
   function buildSpecialData(player) {
@@ -1751,7 +1755,8 @@
     game.soundOn = !game.soundOn;
     ui.soundGlyph.textContent = game.soundOn ? "SOUND ON" : "SOUND OFF";
     ui.soundButton.setAttribute("aria-label", game.soundOn ? "Mute sound" : "Enable sound");
-    if (game.soundOn) playSound("start");
+    if (game.soundOn) { playCombatMusic(); playSound("start"); }
+    else stopCombatMusic();
   });
 
   document.getElementById("fullscreenButton").addEventListener("click", async () => {
