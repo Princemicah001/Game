@@ -4,12 +4,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 (() => {
   "use strict";
   const W = 1280, GROUND = 585, MODEL_HEIGHT = 3.05;
-  const PACK = "https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0@672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/";
+  const ADVENTURERS = "https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0@672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/";
+  const SKELETONS = "https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0@15b62b9bad122f72926c10fb14d622c73819fa54/addons/kaykit_character_pack_skeletons/Characters/gltf/";
   const MODEL_FILES = {
-    vanguard: "Knight.glb",
-    warden: "Mage.glb",
-    goblin: "Rogue.glb",
-    skeleton: "Barbarian.glb"
+    vanguard: ADVENTURERS + "Knight.glb",
+    warden: ADVENTURERS + "Mage.glb",
+    goblin: ADVENTURERS + "Rogue.glb",
+    skeleton: SKELETONS + "Skeleton_Warrior.glb"
   };
   const CLIPS = {
     idle: "Idle",
@@ -99,7 +100,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
   async function createFighter(index, characterId) {
     const file = MODEL_FILES[characterId] || MODEL_FILES.vanguard;
-    const gltf = await loader.loadAsync(PACK + file);
+    const gltf = await loader.loadAsync(file);
     const holder = new THREE.Group();
     const model = gltf.scene;
     const bounds = new THREE.Box3().setFromObject(model);
