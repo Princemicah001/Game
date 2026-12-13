@@ -69,3 +69,32 @@ The rest of the repository's asset packs are preserved and untouched. Missing or
 ## Notes
 
 This is an original game implementation inspired by classic 2D fighting games; it does not use Mortal Kombat characters, branding, or proprietary code.
+
+## Deploy to Render
+
+This repository includes a Render Blueprint file named render.yaml. The service is a **Static Site**; the game does not require a Node/Python web server, database, environment variables, or a paid compute instance.
+
+### Deploy using the Blueprint (recommended)
+
+1. Merge the game pull request into main.
+2. Sign in to https://dashboard.render.com/.
+3. Select **New → Blueprint** and connect Princemicah001/Game.
+4. Select the main branch. Render detects render.yaml and proposes the rift-arena static site.
+5. Review and apply the Blueprint. Render runs bash scripts/build.sh, then publishes dist/.
+6. Open the onrender.com URL shown on the new Static Site.
+
+The build script copies only the HTML, CSS, game engine, the two character palettes' required sprite sheets, and the stage images into dist/. The original asset library stays in the Git repository but is not all uploaded to the public site.
+
+### Manual Static Site settings
+
+When creating a Static Site manually, use:
+
+| Setting | Value |
+|---|---|
+| Repository | Princemicah001/Game |
+| Branch | main |
+| Root Directory | Leave blank |
+| Build Command | bash scripts/build.sh |
+| Publish Directory | dist |
+
+Every commit to main triggers a fresh build and deploy. The Blueprint also enables automatic pull-request previews.
