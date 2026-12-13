@@ -1083,8 +1083,10 @@
   }
 
   const SOUND_BANK = {
-    light: "assets/audio/paddle-hit.ogg",
-    heavy: "assets/audio/brick-hit.ogg",
+    light: "assets/audio/brick-hit.ogg",
+    crouchLight: "assets/audio/brick-hit.ogg",
+    kick: "assets/audio/brick-hit.ogg",
+    heavy: "assets/audio/brick-break.ogg",
     hit: "assets/audio/brick-hit.ogg",
     block: "assets/audio/paddle-hit.ogg",
     special: "assets/audio/laser.ogg",
