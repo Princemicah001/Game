@@ -82,8 +82,8 @@ The repository includes `render.yaml` for a **Render Node Web Service**. The ser
 
 1. Connect the repository's `main` branch.
 2. In Render, select **New → Blueprint** and connect `Princemicah001/Game`.
-3. Apply the detected `rift-arena` service.
-4. Render runs `bash scripts/build.sh` and publishes `dist/`.
+3. Apply the detected `rift-arena-multiplayer` Web Service. This is a new service because the existing Static Site cannot host WebSockets.
+4. Render runs the build, installs `ws`, and starts `server.js`. Once deployed, use the new Web Service URL for online play (you can attach your existing custom domain to it).
 
 Manual Web Service settings:
 
