@@ -343,8 +343,9 @@
     netSearching = true;
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
     const socketUrl = protocol + "//" + location.host + "/ws";
+    let socket;
     try {
-      const socket = new WebSocket(socketUrl);
+      socket = new WebSocket(socketUrl);
       netSocket = socket;
     } catch (error) {
       netSearching = false;
