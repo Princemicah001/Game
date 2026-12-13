@@ -68,14 +68,15 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 - `FreeKnight_v1/Colour1` and `Colour2` — Vanguard and Warden.
 - `Monsters_Creatures_Fantasy/Goblin` and `Skeleton` — Grimtooth and Bonekeeper.
 - `Free Pixel Art Forest`, `Glacial-mountains-parallax-background_vnitti_v3` and `Free Pixel Art Hill` — selectable arenas.
-- `pixelartvfx-dark-fantasy-ui-kit-cc0` — the live UI: 9-slice dark-fantasy buttons, champion slots, dialogue panels, and health/mana/HUD bars.
+- `pixelartvfx-dark-fantasy-ui-kit-cc0` — dark-fantasy menus, champion slots, dialogue panels, and health/mana/HUD bars.
+- `gilded-night-ui-free-starter-1.0.2` — touch-control button states and sword/shield action icons.
 - `Free Pixel Effects Pack` — animated weapon-impact, arcane-hit and freezing VFX.
 
 The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published. The live interface uses the supplied PixelArtVFX dark-fantasy sprites with their documented 9-slice margins. Normal, hover, selected, pressed, attack and confirm states have distinct contrast.
 
 ## Deploy to Render
 
-The repository includes `render.yaml` for a **Render Static Site**. The build script copies the PixelArtVFX sprites needed by the live interface.
+The repository includes `render.yaml` for a **Render Static Site**. The build script copies the PixelArtVFX and Gilded Night sprites needed by the live interface and mobile controls.
 
 1. Connect the repository's `main` branch.
 2. In Render, select **New → Blueprint** and connect `Princemicah001/Game`.
