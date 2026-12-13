@@ -323,17 +323,23 @@
   }
 
   function queueOnlineMatch() {
-    if (netSearching && netSocket && netSocket.readyState === WebSocket.OPEN) {
-      netSocket.send(JSON.stringify({ type: "cancel" }));
+    if (netSearching) {
+      if (netSocket && netSocket.readyState === WebSocket.OPEN) netSocket.send(JSON.stringify({ type: "cancel" }));
       closeOnlineConnection(false);
       setNetworkStatus("SEARCH CANCELLED", "idle");
+      return;
+    }
+    const start = document.getElementById("startButton");
+    netSearching = true;
+    start.querySelector("span").textContent = "CANCEL SEARCH";
+    if (netSocket && netSocket.readyState === WebSocket.OPEN) {
+      netSocket.send(JSON.stringify({ type: "queue", fighter: game.selected[0], stage: game.stage, bestOf: game.bestOf }));
+      setNetworkStatus("SEARCHING FOR AN OPPONENT…", "searching");
       return;
     }
     closeOnlineConnection(false);
     setNetworkStatus("CONNECTING TO ARENA…", "searching");
     netSearching = true;
-    const start = document.getElementById("startButton");
-    start.querySelector("span").textContent = "CANCEL SEARCH";
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
     const socketUrl = protocol + "//" + location.host + "/ws";
     try {
@@ -622,6 +628,8 @@
     if (mode !== "online" && game.mode === "online" && game.phase === "menu") leaveOnlineMatch();
     game.mode = mode;
     if (ui.connectionLabel) ui.connectionLabel.innerHTML = "<i></i> " + (mode === "online" ? "ONLINE READY" : mode === "local" ? "LOCAL VERSUS" : "LOCAL COMBAT");
+    if (mode === "online") setNetworkStatus("READY TO FIND OPPONENT", "idle");
+    else if (ui.networkStatus) setNetworkStatus("OFFLINE", "idle");
     document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
     ui.difficulty.hidden = mode !== "cpu";
     updateSelectionUI();
