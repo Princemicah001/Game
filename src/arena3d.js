@@ -75,6 +75,7 @@ import { Character, Library, catalogFromFiles } from "./three/character.js";
 
   const fighters = [null, null];
   const shadows = [null, null];
+  const pendingFighters = [null, null];
   const lastRoles = ["", ""];
   const lastAttackRefs = [null, null];
   let library = null;
@@ -155,8 +156,10 @@ import { Character, Library, catalogFromFiles } from "./three/character.js";
       return;
     }
     const tasks = players.map((player, i) => {
-      if (!fighters[i] || fighters[i].id !== player.characterId) return createFighter(i, player.characterId);
-      return Promise.resolve();
+      if (fighters[i] && fighters[i].id === player.characterId) return Promise.resolve();
+      if (pendingFighters[i]) return pendingFighters[i];
+      pendingFighters[i] = createFighter(i, player.characterId).finally(() => { pendingFighters[i] = null; });
+      return pendingFighters[i];
     });
     try {
       await Promise.all(tasks);
