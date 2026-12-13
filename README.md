@@ -1,6 +1,6 @@
 # Rift Arena
 
-Rift Arena is a landscape-first, browser-based 2D fighting game built with the Canvas 2D API. Local Arcade and Versus remain lightweight; Online Versus uses a Node.js WebSocket service for matchmaking and live input relay.
+Rift Arena is a landscape-first, browser-based side-view fighting game with rigged 3D fighters, embedded character animations, a fixed orthographic camera and the repository's existing dark-fantasy 2D stage artwork. The combat simulation remains a lightweight fixed-step JavaScript system; online Versus uses a Node.js WebSocket service.
 
 ## Run locally
 
@@ -29,7 +29,7 @@ Open `http://localhost:8080`. A static host can serve the same files. Use HTTP i
 | Grimtooth | Rush and mobility | **Venom Rush** — a fast lunge that applies damage over time. |
 | Bonekeeper | Endurance and drain | **Soul Siphon** — a soul projectile that restores the user's health and drains opponent meter. |
 
-Fighters have individual sprite sheets, maximum health, movement speed, damage and defence modifiers. Signature abilities consume Rift meter, earned by landing hits or defending.
+Fighters have distinct rigged 3D character models, embedded melee/movement/reaction clips, maximum health, movement speed, damage and defence modifiers. Signature abilities consume Rift meter, earned by landing hits or defending. The original sprite sheets remain available for selection previews and as a fallback if WebGL or model loading is unavailable.
 
 ## Controls
 
@@ -39,7 +39,9 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 | Move | A / D |
 | Jump | W |
 | Crouch | S |
+| Dash | Double-tap A or D |
 | Quick strike | F |
+| Low body shot | Hold S + F |
 | Heavy strike | G |
 | Kick | H |
 | Signature ability | J |
@@ -59,10 +61,13 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 
 - Fixed 60 Hz combat updates, gravity, jumping, crouching, stage bounds and fighter spacing.
 - Online input snapshots are relayed over a persistent WebSocket connection; local input is sampled immediately and remote input is applied as it arrives. This is low-latency relay networking, not a zero-latency or server-authoritative rollback netcode implementation.
-- Per-character animation sheets, attack startup and recovery, contact checks, damage, guard mitigation, hit-stun, launch, knockback and combo count.
+- Rigged 3D fighter models with embedded idle, run, jump, punch, kick, weapon attack, block, hit and death animations; original 2D animation sheets remain the fallback.
+- Foot-pixel alignment for sprite fallback, fixed ground coordinates, AABB attack/hurt boxes, attack startup/active/recovery windows, damage, guard mitigation, hit-stun, launch, knockback and combo input buffering.
+- Double-tap directional dash, crouching low body shot, and distinct attack sheets for the Goblin and Skeleton fallback sprites.
 - Character-specific special attacks, projectile movement, poison damage over time, slow effects, healing and meter drain.
-- CPU spacing, approach, attack selection, defence, reaction times and difficulty profiles.
-- 99-second rounds, round wins, best-of-three/five match completion, side switching, pause, rematch, hit-stop, impact particles, screen shake and synthesized sound effects.
+- CPU spacing, approach, guard decisions, punish windows, low attacks, special usage, retreat behaviour, reaction times and difficulty profiles.
+- 99-second rounds, round wins, best-of-three/five match completion, side switching, pause, rematch, hit-stop, impact particles and screen shake.
+- Local OGG impact samples and a looping gameplay music bed. Character voice performances and recorded announcer lines remain a separate audio-production task; see `assets/audio/CREDITS.md`.
 - Three selectable environments: The Wilds, Frostfall and Ember Hills.
 
 ## Assets used
