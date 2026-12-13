@@ -67,6 +67,62 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   scene.add(rim);
 
   const loader = new GLTFLoader();
+  const stageGroup = new THREE.Group();
+  scene.add(stageGroup);
+  let currentStage = "";
+  const stagePalette = {
+    forest: { floor: 0x27372d, trim: 0x7d9a62, crystal: 0x8bcf79 },
+    glacier: { floor: 0x243746, trim: 0x78b8d2, crystal: 0x8fe7f5 },
+    hills: { floor: 0x49312a, trim: 0xd18b4d, crystal: 0xffb45e }
+  };
+  function updateStage(stageId) {
+    if (currentStage === stageId) return;
+    currentStage = stageId;
+    while (stageGroup.children.length) {
+      const object = stageGroup.children.pop();
+      stageGroup.remove(object);
+      object.traverse(child => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach(material => material.dispose());
+          else child.material.dispose();
+        }
+      });
+    }
+    const palette = stagePalette[stageId] || stagePalette.forest;
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(16.2, 0.24, 3.2),
+      new THREE.MeshStandardMaterial({ color: palette.floor, roughness: 0.88, metalness: 0.12 })
+    );
+    floor.position.set(0, -0.12, 0);
+    floor.receiveShadow = true;
+    stageGroup.add(floor);
+    const trim = new THREE.Mesh(
+      new THREE.BoxGeometry(16.25, 0.055, 0.08),
+      new THREE.MeshStandardMaterial({ color: palette.trim, emissive: palette.trim, emissiveIntensity: 0.18, metalness: 0.55, roughness: 0.38 })
+    );
+    trim.position.set(0, -0.005, 1.64);
+    stageGroup.add(trim);
+    for (const side of [-1, 1]) {
+      const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.42, 3.7, 7),
+        new THREE.MeshStandardMaterial({ color: palette.floor, roughness: 0.76, metalness: 0.18 })
+      );
+      pillar.position.set(side * 7.45, 1.82, -1.15);
+      pillar.castShadow = true;
+      pillar.receiveShadow = true;
+      stageGroup.add(pillar);
+      const crown = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.43, 0),
+        new THREE.MeshStandardMaterial({ color: palette.crystal, emissive: palette.crystal, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.22 })
+      );
+      crown.position.set(side * 7.45, 3.9, -1.15);
+      stageGroup.add(crown);
+      const glow = new THREE.PointLight(palette.crystal, 1.2, 5, 2);
+      glow.position.copy(crown.position);
+      stageGroup.add(glow);
+    }
+  }
   const fighters = [null, null];
   const pending = [null, null];
   const shadows = [];
@@ -196,6 +252,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
       return;
     }
     const game = app.game;
+    updateStage(game.stage);
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
     if (["fight", "intro", "roundEnd"].includes(game.phase)) {
