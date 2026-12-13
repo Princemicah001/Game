@@ -25,7 +25,7 @@ UI_FILES=(
   slots/ui-slot-normal.png
   slots/ui-slot-selected.png
 )
-for FILE in "\${UI_FILES[@]}"; do
+for FILE in "${UI_FILES[@]}"; do
   [[ -f "$UI_SOURCE/$FILE" ]] || { echo "Missing PixelArtVFX UI asset: $FILE" >&2; exit 1; }
   mkdir -p "$UI_TARGET/$(dirname "$FILE")"
   cp "$UI_SOURCE/$FILE" "$UI_TARGET/$FILE"
