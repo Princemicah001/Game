@@ -272,7 +272,7 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
  transform:scale(.94);filter:brightness(1.28);background-image:var(--control-pressed)
 }
 .touch-action span{position:relative;z-index:1;align-self:end;margin-bottom:5px;font-size:clamp(8px,.85vw,11px);letter-spacing:.08em}
-.touch-action::before{content:"";width:clamp(16px,2.2vw,24px);height:clamp(16px,2.2vw,24px);position:absolute;align-self:center;margin-top:-9px;background:center/contain no-repeat}
+.touch-action::before{content:"";width:clamp(16px,2.2vw,24px);height:clamp(16px,2.2vw,24px);position:absolute;left:50%;top:23%;transform:translateX(-50%);background:center/contain no-repeat}
 .touch-action.touch-light::before,.touch-action.touch-heavy::before,.touch-action.touch-kick::before{background-image:var(--control-sword)}
 .touch-action.touch-guard::before{background-image:var(--control-shield)}
  .touch-action.touch-special::before{content:"✦";background:none;color:#e5f7e8;font-size:clamp(16px,2vw,22px);text-shadow:0 0 8px rgba(85,184,121,.7)}
