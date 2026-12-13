@@ -89,12 +89,14 @@ Manual Web Service settings:
 
 | Setting | Value |
 |---|---|
+| Runtime | Node |
 | Branch | `main` |
 | Root directory | Blank |
-| Build command | `bash scripts/build.sh` |
-| Publish directory | `dist` |
+| Build command | `bash scripts/build.sh && npm install --omit=dev` |
+| Start command | `node server.js` |
+| Health check | `/health` |
 
-No server, database, secrets or environment variables are needed for the current local/CPU game. A future online multiplayer mode should use a separate WebSocket game service while keeping this client as a Static Site.
+The same Node service serves the static game files and the `/ws` WebSocket endpoint. No database, secrets or environment variables are required. Render free web services can spin down after inactivity; use an always-on paid instance for consistently available matchmaking and lower cold-start delays.
 
 ## External art / UI sources
 
