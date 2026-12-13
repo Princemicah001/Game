@@ -67,4 +67,13 @@ mkdir -p "$HILLS_TARGET"
 [[ -f "$HILLS_SOURCE" ]] || { echo "Missing hill background: $HILLS_SOURCE" >&2; exit 1; }
 cp "$HILLS_SOURCE" "$HILLS_TARGET/"
 
+# Animated hit, arcane and frost effects from the repository effects pack.
+EFFECT_SOURCE="$ROOT_DIR/Free Pixel Effects Pack"
+EFFECT_TARGET="$DIST_DIR/Free Pixel Effects Pack"
+mkdir -p "$EFFECT_TARGET"
+for FILE in 10_weaponhit_spritesheet.png 5_magickahit_spritesheet.png 19_freezing_spritesheet.png; do
+  [[ -f "$EFFECT_SOURCE/$FILE" ]] || { echo "Missing combat effect: $EFFECT_SOURCE/$FILE" >&2; exit 1; }
+  cp "$EFFECT_SOURCE/$FILE" "$EFFECT_TARGET/"
+done
+
 echo "Rift Arena static build ready: $DIST_DIR"
