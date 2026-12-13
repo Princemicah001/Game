@@ -1282,13 +1282,7 @@
 
   function updateAI(dt) {
     const ai = game.aiInput;
-    // Direction and guard are held until the next decision; attacks and jumps are one-shot inputs.
-    ai.jump = false;
-    ai.light = false;
-    ai.heavy = false;
-    ai.kick = false;
-    ai.special = false;
-
+    ai.jump = ai.light = ai.heavy = ai.kick = ai.special = false;
     if (game.mode !== "cpu" || game.phase !== "fight") {
       ACTIONS.forEach(action => ai[action] = false);
       return ai;
@@ -1304,61 +1298,83 @@
     game.aiTimer -= dt;
     if (game.aiTimer > 0) return ai;
     const profile = DIFFICULTY[game.difficulty] || DIFFICULTY.normal;
-    game.aiTimer = profile.reaction * rand(0.7, 1.35);
-    ai.left = false;
-    ai.right = false;
-    ai.down = false;
-    ai.block = false;
+    game.aiTimer = profile.reaction * rand(0.72, 1.28);
+    ai.left = ai.right = ai.down = ai.block = false;
 
     const dx = human.x - cpu.x;
     const distance = Math.abs(dx);
-    const humanThreat = human.attack && human.attack.elapsed > human.attack.data.startup * 0.55 && distance < 180;
+    const toward = dx >= 0 ? "right" : "left";
+    const away = dx >= 0 ? "left" : "right";
     const roll = Math.random();
+    const humanThreat = !!(human.attack && human.attack.elapsed >= human.attack.data.startup * 0.7 && distance < 205);
+    const humanRecovering = human.state === "hurt" || human.stun > 0.08;
+    const cpuLowHealth = cpu.health / cpu.maxHealth < 0.3;
 
+    // Defend against committed attacks, but do not turtle indefinitely.
     if (humanThreat && roll < profile.guard) {
       ai.block = true;
-      if (Math.random() < 0.15) ai.down = true;
+      if (roll < profile.guard * 0.22) ai.down = true;
+      return ai;
+    }
+    if (humanThreat && roll < profile.guard + 0.16) {
+      ai[away] = true;
       return ai;
     }
 
-    if (distance > 184) {
-      ai.left = dx < 0;
-      ai.right = dx > 0;
-      if (distance > 350 && Math.random() < 0.15) ai.jump = true;
+    // Punish recovery and guard low when the opponent turtles.
+    if (distance < 158 && humanRecovering && roll < profile.accuracy) {
+      if (cpu.meter >= cpu.character.special.cost && roll < profile.accuracy * 0.3) ai.special = true;
+      else if (roll < 0.42) ai.heavy = true;
+      else ai.light = true;
+      return ai;
+    }
+    if (distance < 152 && human.blocking && roll < profile.accuracy) {
+      if (roll < 0.55) { ai.down = true; ai.light = true; }
+      else ai.kick = true;
       return ai;
     }
 
-    if (distance < 84 && Math.random() < 0.2) {
-      ai.left = dx > 0;
-      ai.right = dx < 0;
-    }
-
-    if (cpu.meter >= cpu.character.special.cost && distance > 120 && distance < 480 && roll < profile.accuracy * 0.42) {
-      ai.special = true;
+    // Reposition instead of swinging from outside the actual hit range.
+    if (distance > 190) {
+      ai[toward] = true;
+      if (distance > 360 && roll < 0.18) ai.jump = true;
+      if (cpu.meter >= cpu.character.special.cost && distance < 470 && roll < profile.accuracy * 0.24) {
+        ai.special = true;
+        ai[toward] = false;
+      }
       return ai;
     }
 
-    if (distance < 145 && Math.random() < profile.accuracy) {
-      const pick = Math.random();
-      if (pick < 0.44) ai.light = true;
-      else if (pick < 0.72) ai.kick = true;
-      else ai.heavy = true;
-      return ai;
-    }
-
-    if (humanThreat && roll < profile.guard + 0.22) {
+    // Low-health CPU protects itself and looks for a counter window.
+    if (cpuLowHealth && distance < 138 && roll < profile.guard * 0.65) {
       ai.block = true;
       return ai;
     }
 
-    if (roll < profile.aggression) {
-      ai.left = dx < 0;
-      ai.right = dx > 0;
-    } else if (Math.random() < 0.28) {
-      ai.jump = true;
+    // Vary the pressure: quick confirms, heavy punishers and low sweeps.
+    if (distance < 148 && roll < profile.accuracy) {
+      if (cpu.meter >= cpu.character.special.cost && distance > 108 && roll < profile.accuracy * 0.28) {
+        ai.special = true;
+      } else if (roll < 0.34) {
+        ai.light = true;
+      } else if (roll < 0.57) {
+        ai.kick = true;
+      } else if (roll < 0.78) {
+        ai.heavy = true;
+      } else {
+        ai.down = true;
+        ai.light = true;
+      }
+      return ai;
     }
+
+    // Close-range spacing prevents the CPU from walking through the player.
+    if (distance < 78 && roll < 0.45) ai[away] = true;
+    else if (roll < profile.aggression) ai[toward] = true;
+    else if (roll < profile.aggression + 0.12) ai.jump = true;
     return ai;
   }
+
   function updatePlayer(player, opponent, input, dt) {
     player.stateTime += dt;
     player.dashTimer = Math.max(0, player.dashTimer - dt);
