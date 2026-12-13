@@ -1330,6 +1330,25 @@
     if (game.phase === "fight" || game.phase === "intro") togglePause();
   });
 
+  document.querySelectorAll("[data-picker]").forEach(button => {
+    button.addEventListener("click", () => {
+      game.activePicker = Number(button.dataset.picker);
+      updateSelectionUI();
+    });
+  });
+
+  document.querySelectorAll("[data-character]").forEach(button => {
+    button.addEventListener("click", () => chooseCharacter(button.dataset.character));
+  });
+
+  document.querySelectorAll("[data-bestof]").forEach(button => {
+    button.addEventListener("click", () => {
+      game.bestOf = Number(button.dataset.bestof);
+      game.winsNeeded = Math.ceil(game.bestOf / 2);
+      updateSelectionUI();
+    });
+  });
+
   document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
   document.querySelectorAll("[data-stage]").forEach(button => button.addEventListener("click", () => setStage(button.dataset.stage)));
   document.querySelectorAll("[data-difficulty]").forEach(button => {
@@ -1351,6 +1370,7 @@
     ui.menu.hidden = false;
     ui.hud.hidden = true;
     ui.controls.hidden = true;
+    updateSelectionUI();
     setTouchControls();
   });
   document.getElementById("resultMenuButton").addEventListener("click", () => {
@@ -1360,6 +1380,7 @@
     ui.menu.hidden = false;
     ui.hud.hidden = true;
     ui.controls.hidden = true;
+    updateSelectionUI();
     setTouchControls();
   });
 
@@ -1407,6 +1428,7 @@
 
   setMode("cpu");
   setStage("forest");
+  updateSelectionUI();
   ui.hud.hidden = true;
   ui.menu.hidden = false;
   setTouchControls();
