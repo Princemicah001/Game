@@ -25,6 +25,11 @@
     timer: document.getElementById("roundTimer"),
     round: document.getElementById("roundLabel"),
     roundSub: document.getElementById("roundSub"),
+    roundScore: document.getElementById("roundScore"),
+    fighterName1: document.getElementById("fighterNameP1"),
+    fighterName2: document.getElementById("fighterNameP2"),
+    fighterSide1: document.getElementById("fighterSideP1"),
+    fighterSide2: document.getElementById("fighterSideP2"),
     menu: document.getElementById("menuScreen"),
     pause: document.getElementById("pauseScreen"),
     result: document.getElementById("resultScreen"),
@@ -37,7 +42,26 @@
     resultScore: document.getElementById("resultScore"),
     soundButton: document.getElementById("soundButton"),
     soundGlyph: document.querySelector(".sound-glyph"),
-    controlHint: document.getElementById("controlHint")
+    controlHint: document.getElementById("controlHint"),
+    playerPreview0: document.getElementById("playerPreview0"),
+    playerPreview1: document.getElementById("playerPreview1"),
+    pickerPanel0: document.getElementById("pickerPanel0"),
+    pickerPanel1: document.getElementById("pickerPanel1"),
+    pickerLabel1: document.getElementById("pickerLabel1"),
+    pickerState0: document.getElementById("pickerState0"),
+    pickerState1: document.getElementById("pickerState1"),
+    activePickerLabel: document.getElementById("activePickerLabel"),
+    assignmentTarget: document.getElementById("assignmentTarget"),
+    stageSelectedLabel: document.getElementById("stageSelectedLabel"),
+    winsToTake: document.getElementById("winsToTake"),
+    playerName0: document.getElementById("playerName0"),
+    playerName1: document.getElementById("playerName1"),
+    playerTitle0: document.getElementById("playerTitle0"),
+    playerTitle1: document.getElementById("playerTitle1"),
+    playerAbility0: document.getElementById("playerAbility0"),
+    playerAbility1: document.getElementById("playerAbility1"),
+    playerAbilityCopy0: document.getElementById("playerAbilityCopy0"),
+    playerAbilityCopy1: document.getElementById("playerAbilityCopy1")
   };
 
   const STAGES = {
@@ -315,7 +339,10 @@
   function prepareRound(roundNumber) {
     game.round = roundNumber;
     game.timer = 99;
-    game.players = [makePlayer(0), makePlayer(1)];
+    game.players = [
+      makePlayer(0, game.selected[0], roundNumber),
+      makePlayer(1, game.selected[1], roundNumber)
+    ];
     game.projectiles = [];
     game.particles = [];
     game.introTimer = 3.15;
@@ -324,24 +351,24 @@
     game.aiInput = emptyInput();
     ui.hud.hidden = false;
     ui.round.textContent = "ROUND " + roundNumber;
-    ui.roundSub.textContent = "FIRST TO 2";
+    ui.roundSub.textContent = "BEST OF " + game.bestOf;
     clearOverlays();
-    announce("ROUND " + roundNumber, 1.0);
+    announce(roundNumber > 1 ? "SIDES REVERSED · ROUND " + roundNumber : "ROUND " + roundNumber, 1.25);
     updateHud();
   }
 
   function startMatch() {
     game.wins = [0, 0];
+    game.winsNeeded = Math.ceil(game.bestOf / 2);
     game.matchWinner = -1;
     game.shake = 0;
     game.hitStop = 0;
     prepareRound(1);
     if (game.mode === "cpu") {
-      ui.controlHint.textContent = "WASD MOVE  ·  F LIGHT  ·  G HEAVY  ·  H KICK  ·  J SPECIAL  ·  K BLOCK";
+      ui.controlHint.textContent = "WASD MOVE  ·  F LIGHT  ·  G HEAVY  ·  H KICK  ·  J SIGNATURE  ·  K GUARD";
     } else {
       ui.controlHint.textContent = "P1: WASD + F/G/H/J/K     P2: ARROWS + NUMPAD 1/2/3/0 + ENTER";
     }
-    ui.roundSub.textContent = game.mode === "cpu" ? "YOU VS CPU" : "LOCAL VERSUS";
     setTouchControls();
     playSound("start");
   }
@@ -356,39 +383,95 @@
     if (!game.players.length) return;
     const a = game.players[0];
     const b = game.players[1];
-    ui.health1.style.width = clamp(a.health, 0, 100) + "%";
-    ui.health2.style.width = clamp(b.health, 0, 100) + "%";
+    ui.health1.style.width = clamp(a.health / a.maxHealth * 100, 0, 100) + "%";
+    ui.health2.style.width = clamp(b.health / b.maxHealth * 100, 0, 100) + "%";
     ui.meter1.style.width = clamp(a.meter, 0, 100) + "%";
     ui.meter2.style.width = clamp(b.meter, 0, 100) + "%";
     ui.timer.textContent = String(Math.ceil(game.timer)).padStart(2, "0");
     ui.round.textContent = "ROUND " + game.round;
-    ui.roundSub.textContent = game.mode === "cpu" ? "YOU VS CPU" : "LOCAL VERSUS";
-    const leftSide = ui.hud.querySelector(".fighter-hud-left .fighter-side");
-    const rightSide = ui.hud.querySelector(".fighter-hud-right .fighter-side");
-    if (leftSide) leftSide.textContent = "P1 · " + game.wins[0];
-    if (rightSide) rightSide.textContent = (game.mode === "cpu" ? "CPU" : "P2") + " · " + game.wins[1];
+    ui.roundSub.textContent = "BEST OF " + game.bestOf;
+    ui.roundScore.textContent = game.wins[0] + " : " + game.wins[1];
+    ui.fighterName1.textContent = a.character.name;
+    ui.fighterName2.textContent = b.character.name;
+    ui.fighterSide1.textContent = "P1 · " + game.wins[0];
+    ui.fighterSide2.textContent = (game.mode === "cpu" ? "CPU" : "P2") + " · " + game.wins[1];
+  }
+
+  function updateSelectionUI() {
+    const first = ROSTER[game.selected[0]];
+    const second = ROSTER[game.selected[1]];
+    const data = [first, second];
+    for (let i = 0; i < 2; i++) {
+      const c = data[i];
+      document.getElementById("playerName" + i).textContent = c.name;
+      document.getElementById("playerTitle" + i).textContent = c.title;
+      document.getElementById("playerAbility" + i).textContent = c.special.label;
+      document.getElementById("playerAbilityCopy" + i).textContent = c.special.copy;
+      document.getElementById("power" + i).style.width = c.stats.power + "%";
+      document.getElementById("guard" + i).style.width = c.stats.guard + "%";
+      document.getElementById("speed" + i).style.width = c.stats.speed + "%";
+    }
+    ui.pickerPanel0.classList.toggle("active", game.activePicker === 0);
+    ui.pickerPanel1.classList.toggle("active", game.activePicker === 1);
+    ui.pickerState0.textContent = game.activePicker === 0 ? "SELECTING" : "READY";
+    ui.pickerState1.textContent = game.activePicker === 1 ? "SELECTING" : "READY";
+    ui.pickerLabel1.textContent = game.mode === "cpu" ? "CPU OPPONENT" : "PLAYER TWO";
+    ui.activePickerLabel.textContent = "P" + (game.activePicker + 1);
+    ui.assignmentTarget.textContent = game.activePicker === 0 ? "PLAYER ONE" : (game.mode === "cpu" ? "CPU OPPONENT" : "PLAYER TWO");
+    ui.winsToTake.textContent = String(Math.ceil(game.bestOf / 2));
+    document.querySelectorAll("[data-character]").forEach(card => {
+      const id = card.dataset.character;
+      const isP1 = game.selected[0] === id;
+      const isP2 = game.selected[1] === id;
+      card.classList.toggle("selected-p1", isP1);
+      card.classList.toggle("selected-p2", isP2);
+      const marker = card.querySelector("[data-marker]");
+      if (marker) {
+        marker.textContent = isP1 && isP2 ? "P1 / P2" : isP1 ? "P1" : isP2 ? (game.mode === "cpu" ? "CPU" : "P2") : "";
+        marker.dataset.owner = isP2 && !isP1 ? "p2" : "p1";
+      }
+    });
+    document.querySelectorAll("[data-bestof]").forEach(button => button.classList.toggle("active", Number(button.dataset.bestof) === game.bestOf));
+    ui.stageSelectedLabel.textContent = STAGES[game.stage].name;
+    renderSelectionPreviews();
+  }
+
+  function chooseCharacter(id) {
+    if (!ROSTER[id]) return;
+    const picker = game.activePicker;
+    game.selected[picker] = id;
+    if (game.mode === "local" && game.selected[0] === game.selected[1]) {
+      const roster = Object.keys(ROSTER);
+      game.selected[1 - picker] = roster[(roster.indexOf(id) + 1) % roster.length];
+    }
+    updateSelectionUI();
   }
 
   function setMode(mode) {
     game.mode = mode;
     document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
     ui.difficulty.hidden = mode !== "cpu";
+    updateSelectionUI();
     setTouchControls();
   }
 
   function setStage(stage) {
+    if (!STAGES[stage]) return;
     game.stage = stage;
     document.querySelectorAll("[data-stage]").forEach(button => button.classList.toggle("active", button.dataset.stage === stage));
+    updateSelectionUI();
   }
 
   function getAnimation(player) {
-    if (player.state === "ko") return "Death";
-    if (player.state === "hurt") return "Hit";
-    if (player.state === "attack" && player.attack) return player.attack.data.sheet;
-    if (player.state === "crouch") return "Crouch";
-    if (player.state === "jump") return "Jump";
-    if (player.state === "run") return "Run";
-    return "Idle";
+    const animationMap = player.character.animations;
+    if (player.state === "ko") return animationMap.death;
+    if (player.state === "hurt") return animationMap.hurt;
+    if (player.state === "attack" && player.attack) return player.attack.data.animation || animationMap.heavy;
+    if (player.state === "block") return animationMap.block || animationMap.idle;
+    if (player.state === "crouch") return animationMap.crouch || animationMap.idle;
+    if (player.state === "jump") return animationMap.jump || animationMap.run || animationMap.idle;
+    if (player.state === "run") return animationMap.run || animationMap.idle;
+    return animationMap.idle;
   }
 
   function getFrame(player, image, animation) {
