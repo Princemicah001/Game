@@ -68,14 +68,14 @@ Fighters have individual sprite sheets, maximum health, movement speed, damage a
 - `FreeKnight_v1/Colour1` and `Colour2` — Vanguard and Warden.
 - `Monsters_Creatures_Fantasy/Goblin` and `Skeleton` — Grimtooth and Bonekeeper.
 - `Free Pixel Art Forest`, `Glacial-mountains-parallax-background_vnitti_v3` and `Free Pixel Art Hill` — selectable arenas.
-- `Freebuttons/Freebuttons` — pixel UI button and icon sheets.
+- `gilded-night-ui-free-starter-1.0.2` — live 16×16 pixel UI: nine-slice panels, buttons, framed health/mana bars, slots and sword/shield icons.
 - `Free Pixel Effects Pack` — animated weapon-impact, arcane-hit and freezing VFX.
 
-The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published.
+The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published. The live interface uses the supplied Gilded Night sprite assets directly, not stretched Freebuttons artwork.
 
 ## Deploy to Render
 
-The repository includes `render.yaml` for a **Render Static Site**.
+The repository includes `render.yaml` for a **Render Static Site**. The build script copies the Gilded Night sprites needed by the live interface.
 
 1. Merge the game pull request into `main`.
 2. In Render, select **New → Blueprint** and connect `Princemicah001/Game`.
