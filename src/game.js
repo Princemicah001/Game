@@ -1493,7 +1493,13 @@
     player.attackBufferTimer = Math.max(0, player.attackBufferTimer - dt);
     if (player.attackBufferTimer <= 0) player.bufferedAttack = null;
 
-    if (player.stun > 0) player.stun = Math.max(0, player.stun - dt);
+    if (player.stun > 0) {
+      player.stun = Math.max(0, player.stun - dt);
+      if (player.stun <= 0 && player.state === "hurt") {
+        player.state = player.grounded ? "idle" : (player.vy < 0 ? "jump" : "fall");
+        player.stateTime = 0;
+      }
+    }
     const stunned = player.stun > 0;
     const blockPressed = input.block && !player.previousInput.block;
     if (blockPressed && !stunned && !player.attack && player.grounded) player.parryTimer = 0.16;
