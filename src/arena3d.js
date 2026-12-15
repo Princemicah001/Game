@@ -33,6 +33,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     dualSlice: ["Dualwield_Melee_Attack_Slice", "1H_Melee_Attack_Slice_Horizontal"],
     dualStab: ["Dualwield_Melee_Attack_Stab", "1H_Melee_Attack_Stab"],
     kick: ["Unarmed_Melee_Attack_Kick"],
+    crouchLight: ["Unarmed_Melee_Attack_Punch_B", "Unarmed_Melee_Attack_Punch_A"],
     roundKick: ["Unarmed_Melee_Attack_Kick"],
     spinKick: ["Unarmed_Melee_Attack_Kick"],
     sweepKick: ["Unarmed_Melee_Attack_Kick"],
@@ -357,11 +358,18 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     const x = (player.x - W / 2) / 80;
     const height = Math.max(0, (GROUND - player.y) / 80);
     entry.holder.position.set(x, height, index === 0 ? 0.05 : -0.05);
-    entry.holder.rotation.y = player.facing >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    const facingAngle = player.facing >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    const attackProgress = player.attack ? clamp(player.attack.elapsed / Math.max(0.01, player.attack.data.duration), 0, 1) : 0;
+    const spinTurn = player.attack && (player.attack.type === "swordSpin" || player.attack.type === "spinKick")
+      ? Math.sin(attackProgress * Math.PI) * 1.45 : 0;
+    entry.holder.rotation.y = facingAngle + spinTurn;
     const runningLean = player.grounded && Math.abs(player.vx) > 80 ? -Math.sign(player.vx) * 0.035 : 0;
-    const spinLean = player.attack && (player.attack.type === "swordSpin" || player.attack.type === "spinKick")
-      ? Math.sin(player.attack.elapsed * 15) * 0.22 : 0;
-    entry.holder.rotation.z = runningLean + spinLean + (player.state === "hurt" ? -0.12 : 0);
+    const kickLean = player.attack && player.attack.type === "flyingKick" ? -0.24
+      : player.attack && player.attack.type === "sweepKick" ? 0.18
+      : player.attack && player.attack.type === "roundKick" ? Math.sin(attackProgress * Math.PI) * 0.2 : 0;
+    const strikeLean = player.attack && player.attack.type === "uppercut" ? -0.12 : 0;
+    const recoilLean = player.state === "hurt" ? -0.12 : 0;
+    entry.holder.rotation.z = runningLean + kickLean + strikeLean + recoilLean;
     entry.holder.visible = true;
     shadows[index].position.x = x;
     shadows[index].material.opacity = Math.max(0.1, 0.34 - height * 0.12);
