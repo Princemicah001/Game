@@ -88,6 +88,7 @@
     vanguard: {
       id: "vanguard", name: "THE VANGUARD", title: "RIFTBOUND SENTINEL", role: "BALANCED / BREAKER",
       description: "A disciplined sentinel who turns defence into a devastating close-range rupture.",
+      combatStyle: "sword", hurtHeight: 132, hurtWidth: 25,
       palette: "#d46b52", frameWidth: 120, frameHeight: 80, scale: 3.2, anchor: 0.81,
       previewCrop: { x: 24, y: 20, w: 72, h: 54 },
       health: 100, speed: 1.0, power: 1.08, defense: 1.0,
@@ -118,6 +119,7 @@
     warden: {
       id: "warden", name: "THE WARDEN", title: "FROSTBOUND EXECUTOR", role: "DEFENCE / CONTROL",
       description: "An armoured keeper whose glacial magic slows the pace and controls space.",
+      combatStyle: "sword", hurtHeight: 142, hurtWidth: 27,
       palette: "#67b4d4", frameWidth: 120, frameHeight: 80, scale: 3.2, anchor: 0.81,
       previewCrop: { x: 24, y: 20, w: 72, h: 54 },
       health: 110, speed: 0.91, power: 0.97, defense: 1.13,
@@ -148,6 +150,7 @@
     goblin: {
       id: "goblin", name: "GRIMTOOTH", title: "VENOM RAIDER", role: "RUSH / MOBILITY",
       description: "A vicious raider who closes distance quickly and leaves a lingering poison.",
+      combatStyle: "dual", hurtHeight: 108, hurtWidth: 21,
       palette: "#91b95a", frameWidth: 150, frameHeight: 150, scale: 1.9, anchor: 0.73,
       previewCrop: { x: 20, y: 28, w: 110, h: 112 },
       health: 91, speed: 1.2, power: 0.93, defense: 0.9,
@@ -173,6 +176,7 @@
     skeleton: {
       id: "skeleton", name: "BONEKEEPER", title: "SOUL REVENANT", role: "DRAIN / ENDURANCE",
       description: "A tireless duellist that steals vitality from anyone caught by its soul fire.",
+      combatStyle: "sword", hurtHeight: 124, hurtWidth: 24,
       palette: "#c6b58f", frameWidth: 150, frameHeight: 150, scale: 1.9, anchor: 0.73,
       previewCrop: { x: 18, y: 25, w: 114, h: 118 },
       health: 98, speed: 0.96, power: 1.0, defense: 1.02,
@@ -232,26 +236,40 @@
 
 
   const ATTACKS = {
-    light: { label: "QUICK STRIKE", animation: "light", duration: 0.39, startup: 0.105, activeEnd: 0.225, damage: 6, reach: 94, stun: 0.22, knock: 90, meter: 9, lift: 0, hitbox: { x: 26, y: -140, w: 78, h: 48 } },
-    heavy: { label: "POWER BREAK", animation: "heavy", duration: 0.68, startup: 0.245, activeEnd: 0.405, damage: 13, reach: 116, stun: 0.39, knock: 174, meter: 13, lift: 24, hitbox: { x: 30, y: -140, w: 98, h: 55 } },
-    kick: { label: "SWEEP KICK", animation: "kick", duration: 0.59, startup: 0.205, activeEnd: 0.37, damage: 10, reach: 123, stun: 0.33, knock: 132, meter: 12, lift: 0, low: true, hitbox: { x: 28, y: -76, w: 118, h: 58 } },
-    crouchLight: { label: "LOW BODY SHOT", animation: "crouchAttack", duration: 0.43, startup: 0.13, activeEnd: 0.25, damage: 8, reach: 112, stun: 0.28, knock: 110, meter: 10, lift: 0, low: true, hitbox: { x: 22, y: -78, w: 96, h: 46 } }
+    light: { animation: "light", spriteAnimation: "light", duration: 0.42, startup: 0.075, activeEnd: 0.22, damage: 6, reach: 98, stun: 0.22, knock: 88, meter: 8, hitbox: { x: 22, y: -136, w: 82, h: 48 } },
+    lightAlt: { animation: "lightAlt", spriteAnimation: "light", duration: 0.46, startup: 0.09, activeEnd: 0.26, damage: 7, reach: 104, stun: 0.25, knock: 98, meter: 9, hitbox: { x: 24, y: -132, w: 88, h: 52 } },
+    uppercut: { animation: "uppercut", spriteAnimation: "heavy", duration: 0.62, startup: 0.13, activeEnd: 0.34, damage: 11, reach: 104, stun: 0.4, knock: 132, lift: 32, meter: 11, hitbox: { x: 22, y: -162, w: 86, h: 76 } },
+    heavy: { animation: "heavy", spriteAnimation: "heavy", duration: 0.68, startup: 0.17, activeEnd: 0.43, damage: 13, reach: 124, stun: 0.39, knock: 156, lift: 14, meter: 12, hitbox: { x: 28, y: -158, w: 102, h: 72 } },
+    swordHorizontal: { animation: "swordHorizontal", spriteAnimation: "heavy", duration: 0.66, startup: 0.13, activeEnd: 0.39, damage: 11, reach: 148, stun: 0.34, knock: 142, lift: 5, meter: 11, hitbox: { x: 18, y: -132, w: 132, h: 66 } },
+    swordDiagonal: { animation: "swordDiagonal", spriteAnimation: "heavy", duration: 0.7, startup: 0.18, activeEnd: 0.44, damage: 14, reach: 136, stun: 0.42, knock: 170, lift: 18, meter: 13, hitbox: { x: 24, y: -164, w: 116, h: 78 } },
+    swordStab: { animation: "swordStab", spriteAnimation: "heavy", duration: 0.62, startup: 0.12, activeEnd: 0.32, damage: 12, reach: 166, stun: 0.32, knock: 118, meter: 11, hitbox: { x: 30, y: -126, w: 150, h: 56 } },
+    swordSpin: { animation: "swordSpin", spriteAnimation: "heavy", duration: 0.9, startup: 0.29, activeEnd: 0.61, damage: 17, reach: 154, stun: 0.54, knock: 210, lift: 24, meter: 17, hitbox: { x: 8, y: -144, w: 164, h: 92 } },
+    dualChop: { animation: "dualChop", spriteAnimation: "heavy", duration: 0.58, startup: 0.11, activeEnd: 0.34, damage: 10, reach: 122, stun: 0.3, knock: 112, meter: 10, hitbox: { x: 20, y: -130, w: 112, h: 58 } },
+    dualSlice: { animation: "dualSlice", spriteAnimation: "heavy", duration: 0.64, startup: 0.14, activeEnd: 0.39, damage: 12, reach: 134, stun: 0.34, knock: 134, lift: 8, meter: 12, hitbox: { x: 18, y: -142, w: 124, h: 70 } },
+    dualStab: { animation: "dualStab", spriteAnimation: "heavy", duration: 0.61, startup: 0.12, activeEnd: 0.34, damage: 13, reach: 146, stun: 0.36, knock: 148, meter: 12, hitbox: { x: 26, y: -128, w: 136, h: 60 } },
+    kick: { animation: "kick", spriteAnimation: "kick", duration: 0.52, startup: 0.105, activeEnd: 0.32, damage: 9, reach: 126, stun: 0.29, knock: 118, meter: 9, low: true, hitbox: { x: 24, y: -100, w: 116, h: 68 } },
+    roundKick: { animation: "roundKick", spriteAnimation: "kick", duration: 0.65, startup: 0.16, activeEnd: 0.42, damage: 12, reach: 142, stun: 0.37, knock: 152, lift: 8, meter: 12, hitbox: { x: 20, y: -126, w: 132, h: 78 } },
+    spinKick: { animation: "spinKick", spriteAnimation: "kick", duration: 0.78, startup: 0.23, activeEnd: 0.5, damage: 14, reach: 152, stun: 0.45, knock: 176, lift: 18, meter: 14, hitbox: { x: 12, y: -136, w: 144, h: 88 } },
+    sweepKick: { animation: "sweepKick", spriteAnimation: "kick", duration: 0.58, startup: 0.13, activeEnd: 0.37, damage: 10, reach: 138, stun: 0.34, knock: 128, meter: 10, low: true, hitbox: { x: 22, y: -78, w: 132, h: 56 } },
+    flyingKick: { animation: "flyingKick", spriteAnimation: "kick", duration: 0.72, startup: 0.095, activeEnd: 0.48, damage: 15, reach: 158, stun: 0.48, knock: 188, lift: 28, meter: 14, hitbox: { x: 22, y: -142, w: 146, h: 94 } },
+    jumpSlash: { animation: "jumpSlash", spriteAnimation: "heavy", duration: 0.77, startup: 0.12, activeEnd: 0.49, damage: 16, reach: 150, stun: 0.48, knock: 190, lift: 22, meter: 15, hitbox: { x: 26, y: -166, w: 134, h: 88 } },
+    airPunch: { animation: "airPunch", spriteAnimation: "light", duration: 0.48, startup: 0.08, activeEnd: 0.28, damage: 8, reach: 112, stun: 0.27, knock: 110, lift: 10, meter: 9, hitbox: { x: 22, y: -138, w: 94, h: 62 } },
+    crouchLight: { animation: "crouchLight", spriteAnimation: "crouchAttack", duration: 0.43, startup: 0.11, activeEnd: 0.26, damage: 8, reach: 112, stun: 0.28, knock: 110, meter: 10, low: true, hitbox: { x: 22, y: -78, w: 96, h: 46 } }
   };
-
   const DIFFICULTY = {
     normal: { reaction: 0.25, accuracy: 0.67, aggression: 0.55, guard: 0.22 },
     hard: { reaction: 0.17, accuracy: 0.79, aggression: 0.69, guard: 0.34 },
     expert: { reaction: 0.105, accuracy: 0.91, aggression: 0.78, guard: 0.49 }
   };
 
-  const ACTIONS = ["left", "right", "up", "down", "jump", "light", "heavy", "kick", "special", "block"];
+  const ACTIONS = ["left", "right", "up", "down", "jump", "light", "heavy", "kick", "special", "block", "dodge"];
   const keyboardHeld = new Set();
   const touchHeld = new Set();
   const keyBindings = {
     KeyA: [0, "left"], KeyD: [0, "right"], KeyW: [0, "jump"], KeyS: [0, "down"],
-    KeyF: [0, "light"], KeyG: [0, "heavy"], KeyH: [0, "kick"], KeyJ: [0, "special"], KeyK: [0, "block"],
+    KeyF: [0, "light"], KeyG: [0, "heavy"], KeyH: [0, "kick"], KeyJ: [0, "special"], KeyK: [0, "block"], KeyL: [0, "dodge"],
     ArrowLeft: [1, "left"], ArrowRight: [1, "right"], ArrowUp: [1, "jump"], ArrowDown: [1, "down"],
-    Numpad1: [1, "light"], Numpad2: [1, "heavy"], Numpad3: [1, "kick"], Numpad0: [1, "special"], Enter: [1, "block"],
+    Numpad1: [1, "light"], Numpad2: [1, "heavy"], Numpad3: [1, "kick"], Numpad0: [1, "special"], Enter: [1, "block"], ShiftRight: [1, "dodge"],
     Digit1: [1, "light"], Digit2: [1, "heavy"], Digit3: [1, "kick"], Digit0: [1, "special"]
   };
 
@@ -473,6 +491,9 @@
       hurtFlash: 0,
       combo: 0,
       comboTimer: 0,
+      comboMoveTimer: 0,
+      comboStep: { light: 0, heavy: 0, kick: 0 },
+      dashDirection: 0,
       dustTimer: 0,
       freezeTimer: 0,
       poisonTimer: 0,
@@ -672,7 +693,7 @@
     if (player.state === "hurt") return animationMap.hurt;
     if (player.state === "fall") return animationMap.fall || animationMap.hurt;
     if (player.state === "dash") return animationMap.dash || animationMap.run;
-    if (player.state === "attack" && player.attack) return player.attack.data.animation || animationMap.heavy;
+    if (player.state === "attack" && player.attack) return player.attack.data.spriteAnimation || animationMap.heavy;
     if (player.state === "block") return animationMap.block || animationMap.idle;
     if (player.state === "crouch") return animationMap.crouch || animationMap.idle;
     if (player.state === "jump") return animationMap.jump || animationMap.run || animationMap.idle;
@@ -1125,40 +1146,67 @@
 
   function buildSpecialData(player) {
     const ability = player.character.special;
-    return {
-      ...ability,
-      animation: player.character.animations.special,
-      projectile: ability.type === "projectile",
-      special: true
-    };
+    return { ...ability, animation: player.character.animations.special, projectile: ability.type === "projectile", special: true };
+  }
+
+  function resolveAttackMove(player, action, input) {
+    if (action === "special") return "special";
+    if (!player.grounded) {
+      if (action === "heavy") return "jumpSlash";
+      if (action === "kick") return "flyingKick";
+      return "airPunch";
+    }
+    if (action === "light") {
+      if (input.up) return "uppercut";
+      const moves = ["light", "lightAlt"];
+      const step = player.comboMoveTimer > 0 ? player.comboStep.light : 0;
+      player.comboStep.light = (step + 1) % moves.length;
+      player.comboMoveTimer = 1.05;
+      return moves[step % moves.length];
+    }
+    if (action === "heavy") {
+      if (input.down) return "swordStab";
+      if (input.up) return "swordDiagonal";
+      const moves = player.character.combatStyle === "dual"
+        ? ["dualChop", "dualSlice", "dualStab"]
+        : ["heavy", "swordHorizontal", "swordDiagonal", "swordStab", "swordSpin"];
+      const step = player.comboMoveTimer > 0 ? player.comboStep.heavy : 0;
+      player.comboStep.heavy = (step + 1) % moves.length;
+      player.comboMoveTimer = 1.12;
+      return moves[step % moves.length];
+    }
+    if (action === "kick") {
+      if (input.down) return "sweepKick";
+      if (input.up) return "flyingKick";
+      const moves = ["kick", "roundKick", "spinKick"];
+      const step = player.comboMoveTimer > 0 ? player.comboStep.kick : 0;
+      player.comboStep.kick = (step + 1) % moves.length;
+      player.comboMoveTimer = 1.08;
+      return moves[step % moves.length];
+    }
+    return action;
   }
 
   function startAttack(player, type) {
-    if (player.state === "ko" || player.stun > 0 || player.attack) return false;
+    if (player.state === "ko" || player.stun > 0 || player.attack || player.dashTimer > 0) return false;
     const data = type === "special" ? buildSpecialData(player) : ATTACKS[type];
     if (!data) return false;
     if (type === "special" && player.meter < data.cost) return false;
     if (type === "special") player.meter -= data.cost;
-    player.attack = {
-      type, data, elapsed: 0, hasHit: false, projectileFired: false,
-      direction: player.facing, dashStarted: false
-    };
+    player.attack = { type, data, elapsed: 0, hasHit: false, projectileFired: false, direction: player.facing, dashStarted: false };
     player.state = "attack";
     player.stateTime = 0;
     player.blocking = false;
     addParticles(player.x + player.facing * 18, player.y - 34, player.palette, type === "special" ? 10 : 5, type === "special" ? 140 : 90);
-    playSound(type === "special" ? "special" : type);
+    playSound(type === "special" ? "special" : data.damage >= 13 ? "heavy" : data.spriteAnimation === "kick" ? "kick" : "light");
     updateHud();
     return true;
   }
 
   function attackInput(player, input) {
-    const previous = player.previousInput;
-    const pressed = action => input[action] && !previous[action];
-    if (pressed("light")) startAttack(player, "light");
-    else if (pressed("heavy")) startAttack(player, "heavy");
-    else if (pressed("kick")) startAttack(player, "kick");
-    else if (pressed("special")) startAttack(player, "special");
+    const pressed = action => input[action] && !player.previousInput[action];
+    const action = ["special", "heavy", "kick", "light"].find(pressed);
+    if (action) startAttack(player, resolveAttackMove(player, action, input));
   }
 
   function applyHit(attacker, defender, data, isProjectile) {
@@ -1242,9 +1290,10 @@
       const hitTop = player.y + hit.y;
       const hitRight = hitLeft + hit.w;
       const hitBottom = hitTop + hit.h;
-      const defenderHeight = opponent.state === "crouch" ? 78 : 132;
-      const hurtLeft = opponent.x - 27;
-      const hurtRight = opponent.x + 27;
+      const defenderHeight = opponent.state === "crouch" ? 78 : (opponent.character.hurtHeight || 132);
+      const hurtWidth = opponent.character.hurtWidth || 25;
+      const hurtLeft = opponent.x - hurtWidth;
+      const hurtRight = opponent.x + hurtWidth;
       const hurtTop = opponent.y - defenderHeight;
       const hurtBottom = opponent.y - 6;
       const overlaps = hitLeft < hurtRight && hitRight > hurtLeft && hitTop < hurtBottom && hitBottom > hurtTop;
@@ -1257,7 +1306,7 @@
 
     if (attack.elapsed >= data.duration) {
       player.attack = null;
-      if (player.stun <= 0 && player.state !== "hurt") player.state = "idle";
+      if (player.stun <= 0 && player.state !== "hurt") player.state = player.grounded ? "idle" : (player.vy < 0 ? "jump" : "fall");
       player.stateTime = 0;
     }
   }
