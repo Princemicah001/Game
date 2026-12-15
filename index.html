@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-  <meta name="theme-color" content="#090d12">
-  <meta name="description" content="Rift Arena — a dark fantasy side-view fighting game with rigged 3D champions.">
+  <meta name="theme-color" content="#1a211b">
+  <meta name="description" content="Rift Arena — Champions of the Rift. A fantasy fighting game with rigged 3D champions.">
   <title>Rift Arena — Champions of the Rift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
   <script src="src/game.js" defer></script>
@@ -13,14 +16,14 @@
 <body>
   <div id="app">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Rift Arena">
+      <a class="brand" href="#" aria-label="Rift Arena home">
         <span class="brand-mark">R</span>
         <span class="brand-copy"><strong>RIFT ARENA</strong><small>CHAMPIONS OF THE RIFT</small></span>
       </a>
       <div class="top-actions">
         <span class="connection-label" id="connectionLabel"><i></i> LOCAL COMBAT</span>
-        <button class="icon-button" id="soundButton" type="button" aria-label="Toggle sound"><span class="sound-glyph">SOUND ON</span></button>
-        <button class="icon-button" id="fullscreenButton" type="button" aria-label="Toggle fullscreen"><span class="fullscreen-glyph">⛶</span></button>
+        <button class="top-icon-button" id="soundButton" type="button" aria-label="Toggle sound"><span class="sound-glyph">SOUND ON</span></button>
+        <button class="top-icon-button fullscreen-button" id="fullscreenButton" type="button" aria-label="Toggle fullscreen"><span class="fullscreen-glyph">⛶</span></button>
       </div>
     </header>
 
@@ -30,121 +33,245 @@
 
         <div class="hud" id="hud" hidden>
           <div class="fighter-hud fighter-hud-left">
-            <div class="fighter-meta"><span class="fighter-name" id="fighterNameP1">THE VANGUARD</span><span class="fighter-side" id="fighterSideP1">P1</span></div>
-            <div class="health-track"><div class="health-fill health-p1" id="healthP1"></div><div class="health-shine"></div></div>
-            <div class="meter-row"><span>RIFT</span><div class="meter-track"><div class="meter-fill meter-p1" id="meterP1"></div></div></div>
+            <div class="portrait-seal"><span class="seal-letter">R</span></div>
+            <div class="fighter-hud-content">
+              <div class="fighter-meta"><span class="fighter-name" id="fighterNameP1">THE VANGUARD</span><span class="fighter-side" id="fighterSideP1">P1</span></div>
+              <div class="health-track"><div class="health-fill health-p1" id="healthP1"></div><div class="health-shine"></div></div>
+              <div class="meter-row"><span>RIFT</span><div class="meter-track"><div class="meter-fill meter-p1" id="meterP1"></div></div></div>
+            </div>
           </div>
-          <div class="match-center"><span class="round-label" id="roundLabel">ROUND 1</span><strong id="roundTimer">99</strong><span class="round-sub" id="roundSub">BEST OF 3</span><div class="round-score" id="roundScore">0 : 0</div></div>
+          <div class="match-center">
+            <span class="round-label" id="roundLabel">ROUND 1</span>
+            <strong id="roundTimer">99</strong>
+            <span class="round-sub" id="roundSub">BEST OF 3</span>
+            <div class="round-score" id="roundScore">0 : 0</div>
+          </div>
           <div class="fighter-hud fighter-hud-right">
-            <div class="fighter-meta"><span class="fighter-side" id="fighterSideP2">CPU</span><span class="fighter-name" id="fighterNameP2">THE WARDEN</span></div>
-            <div class="health-track"><div class="health-fill health-p2" id="healthP2"></div><div class="health-shine"></div></div>
-            <div class="meter-row"><span>RIFT</span><div class="meter-track"><div class="meter-fill meter-p2" id="meterP2"></div></div></div>
+            <div class="portrait-seal opponent-seal"><span class="seal-letter">R</span></div>
+            <div class="fighter-hud-content">
+              <div class="fighter-meta"><span class="fighter-side" id="fighterSideP2">CPU</span><span class="fighter-name" id="fighterNameP2">THE WARDEN</span></div>
+              <div class="health-track"><div class="health-fill health-p2" id="healthP2"></div><div class="health-shine"></div></div>
+              <div class="meter-row"><span>RIFT</span><div class="meter-track"><div class="meter-fill meter-p2" id="meterP2"></div></div></div>
+            </div>
           </div>
         </div>
 
-        <div class="screen select-screen" id="menuScreen">
-          <header class="select-topline">
-            <div class="select-kicker"><span class="rune-mark">✦</span><span>GAME MODE</span></div>
-            <div class="mode-switch" id="modeChoices">
-              <button class="mode-choice active" data-mode="cpu" type="button">ARCADE <small>VS CPU</small></button>
-              <button class="mode-choice" data-mode="local" type="button">VERSUS <small>LOCAL 2P</small></button>
-              <button class="mode-choice online-choice" data-mode="online" type="button">ONLINE <small>LIVE PVP</small></button>
+        <div class="screen menu-screen" id="menuScreen">
+          <section class="menu-page title-page" id="titleScreen">
+            <div class="title-top-row">
+              <span class="crest-ribbon"><span class="gi gi-crown"></span> CHAMPIONS OF THE RIFT</span>
+              <span class="title-edition">FANTASY COMBAT · SEASON OF THE RIFT</span>
             </div>
-            <span class="network-status" id="networkStatus" role="status">OFFLINE</span>
-          </header>
-
-          <div class="selection-title">
-            <div><span class="section-overline">FIGHTER SELECT</span><h1>CHOOSE YOUR <em>FIGHTER</em></h1></div>
-            <div class="match-format">
-              <span class="section-overline">MATCH FORMAT</span>
-              <div class="format-switch" id="bestOfChoices">
-                <button class="format-choice active" data-bestof="3" type="button">BEST OF 3</button>
-                <button class="format-choice" data-bestof="5" type="button">BEST OF 5</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="selection-grid">
-            <button class="fighter-panel active" id="pickerPanel0" data-picker="0" type="button" aria-label="Select player one">
-              <div class="picker-top"><span class="picker-label">PLAYER ONE</span><span class="picker-state" id="pickerState0">SELECTING</span></div>
-              <div class="picker-portrait"><canvas id="playerPreview0" width="240" height="190"></canvas><span class="portrait-corner">P1</span></div>
-              <div class="picker-copy"><h2 id="playerName0">THE VANGUARD</h2><p id="playerTitle0">RIFTBOUND SENTINEL</p><div class="picker-ability"><span> SIGNATURE ABILITY</span><strong id="playerAbility0">RIFT BREAKER</strong></div><p class="ability-copy" id="playerAbilityCopy0">A crushing close-range shockwave.</p><div class="stat-lines"><span>POWER<i><b id="power0"></b></i></span><span>GUARD<i><b id="guard0"></b></i></span><span>SPEED<i><b id="speed0"></b></i></span></div></div>
-            </button>
-
-            <section class="roster-panel">
-              <div class="roster-heading"><span class="section-overline">THE ROSTER</span><span class="roster-counter">04 FIGHTERS <i>·</i> SELECT <b id="activePickerLabel">P1</b></span></div>
-              <div class="roster-grid">
-                <button class="roster-card selected-p1" data-character="vanguard" type="button">
-                  <span class="roster-number">01</span><canvas width="200" height="160" data-preview="vanguard"></canvas><span class="roster-name">VANGUARD</span><span class="roster-role">RIFT SENTINEL</span><span class="roster-mark" data-marker="vanguard">P1</span>
+            <div class="title-emblem-wrap">
+              <div class="title-emblem"><span class="emblem-rune">R</span><span class="emblem-orbit"></span></div>
+              <div class="title-wordmark">RIFT <em>ARENA</em></div>
+              <p class="title-subtitle">Every champion has a reckoning.</p>
+              <div class="title-rule"><i></i><span>CHOOSE YOUR PATH</span><i></i></div>
+              <div class="mode-stack">
+                <button class="sage-btn primary-mode-btn" id="singlePlayerButton" type="button">
+                  <span class="mode-button-copy"><span class="gi gi-sword"></span><span><strong>SINGLE PLAYER</strong><small>Challenge the Rift champions</small></span></span><b>→</b>
                 </button>
-                <button class="roster-card" data-character="warden" type="button">
-                  <span class="roster-number">02</span><canvas width="200" height="160" data-preview="warden"></canvas><span class="roster-name">WARDEN</span><span class="roster-role">FROSTBOUND</span><span class="roster-mark" data-marker="warden"></span>
-                </button>
-                <button class="roster-card" data-character="goblin" type="button">
-                  <span class="roster-number">03</span><canvas width="200" height="160" data-preview="goblin"></canvas><span class="roster-name">GRIMTOOTH</span><span class="roster-role">VENOM RAIDER</span><span class="roster-mark" data-marker="goblin"></span>
-                </button>
-                <button class="roster-card" data-character="skeleton" type="button">
-                  <span class="roster-number">04</span><canvas width="200" height="160" data-preview="skeleton"></canvas><span class="roster-name">BONEKEEPER</span><span class="roster-role">SOUL REVENANT</span><span class="roster-mark" data-marker="skeleton"></span>
+                <button class="sage-btn primary-mode-btn teal-variant" id="multiplayerButton" type="button">
+                  <span class="mode-button-copy"><span class="gi gi-user"></span><span><strong>MULTIPLAYER</strong><small>Face a rival or duel locally</small></span></span><b>→</b>
                 </button>
               </div>
-              <div class="roster-instruction"><span class="keycap">SELECT</span> A CHAMPION FOR <b id="assignmentTarget">PLAYER ONE</b></div>
-            </section>
+            </div>
+            <div class="title-bottom-row">
+              <span><i class="status-pip"></i> ARENA SYSTEMS READY</span>
+              <span>WASD TO MOVE <i>·</i> F / G / H TO FIGHT</span>
+              <span>RIFT ARENA <b>01</b></span>
+            </div>
+          </section>
 
-            <button class="fighter-panel opponent-panel" id="pickerPanel1" data-picker="1" type="button" aria-label="Select player two or CPU">
-              <div class="picker-top"><span class="picker-label" id="pickerLabel1">CPU OPPONENT</span><span class="picker-state" id="pickerState1">READY</span></div>
-              <div class="picker-portrait"><canvas id="playerPreview1" width="240" height="190"></canvas><span class="portrait-corner">P2</span></div>
-              <div class="picker-copy"><h2 id="playerName1">THE WARDEN</h2><p id="playerTitle1">FROSTBOUND EXECUTOR</p><div class="picker-ability"><span>SIGNATURE ABILITY</span><strong id="playerAbility1">FROST LANCE</strong></div><p class="ability-copy" id="playerAbilityCopy1">A piercing bolt that slows its target.</p><div class="stat-lines"><span>POWER<i><b id="power1"></b></i></span><span>GUARD<i><b id="guard1"></b></i></span><span>SPEED<i><b id="speed1"></b></i></span></div></div>
-            </button>
-          </div>
+          <section class="menu-page multiplayer-page" id="multiplayerScreen" hidden>
+            <div class="page-heading">
+              <button class="back-button" id="backToTitleButton" type="button">← <span>MAIN MENU</span></button>
+              <span class="section-overline">THE ARENA CALLS</span>
+            </div>
+            <div class="multiplayer-content">
+              <div class="multiplayer-title">
+                <span class="crest-ribbon"><span class="gi gi-swords"></span> MULTIPLAYER</span>
+                <h1>Choose your <em>opponent.</em></h1>
+                <p>Fight a rival online or challenge someone beside you.</p>
+              </div>
+              <div class="multiplayer-options">
+                <button class="rpg-panel multiplayer-option online-option" id="onlineLobbyButton" type="button">
+                  <span class="option-icon"><span class="gi gi-bolt"></span></span>
+                  <span class="option-copy"><strong>ONLINE ARENA</strong><small>Find an opponent through live matchmaking.</small><em>LIVE PLAYER VS PLAYER</em></span>
+                  <b class="option-arrow">→</b>
+                </button>
+                <button class="rpg-panel multiplayer-option local-option" id="localDuelButton" type="button">
+                  <span class="option-icon"><span class="gi gi-shield"></span></span>
+                  <span class="option-copy"><strong>LOCAL VERSUS</strong><small>Two players. One screen. One champion.</small><em>SHARED KEYBOARD</em></span>
+                  <b class="option-arrow">→</b>
+                </button>
+              </div>
+              <div class="network-status-lobby"><i></i><span id="lobbyStatusCopy">Online matchmaking is available when you enter the arena.</span></div>
+            </div>
+            <div class="page-bottom-row"><span>RIFT ARENA <b>·</b> MULTIPLAYER</span><span>SELECT A BATTLE MODE</span></div>
+          </section>
 
-          <footer class="selection-footer">
-            <div class="stage-select">
-              <div class="footer-heading"><span class="section-overline">02 / BATTLEGROUND</span><span class="stage-selected-label" id="stageSelectedLabel">THE WILDS</span></div>
-              <div class="stage-options" id="stageChoices">
-                <button class="stage-choice active stage-forest" data-stage="forest" type="button"><span>01</span><strong>THE WILDS</strong><small>ANCIENT CANOPY</small></button>
-                <button class="stage-choice stage-glacier" data-stage="glacier" type="button"><span>02</span><strong>FROSTFALL</strong><small>GLACIAL FRONTIER</small></button>
-                <button class="stage-choice stage-hills" data-stage="hills" type="button"><span>03</span><strong>EMBER HILLS</strong><small>THE LAST SUNSET</small></button>
+          <section class="menu-page selection-page" id="selectionScreen" hidden>
+            <header class="selection-topline">
+              <button class="back-button" id="backFromSelectionButton" type="button">← <span>BACK</span></button>
+              <div class="selection-title">
+                <span class="section-overline">CHAMPION SELECT</span>
+                <h1>Choose your <em>fighter.</em></h1>
+              </div>
+              <div class="mode-switch" id="modeChoices" aria-label="Game mode">
+                <button class="mode-choice active" data-mode="cpu" type="button"><strong>ARCADE</strong><small>VS CPU</small></button>
+                <button class="mode-choice" data-mode="local" type="button"><strong>VERSUS</strong><small>LOCAL 2P</small></button>
+                <button class="mode-choice online-choice" data-mode="online" type="button"><strong>ONLINE</strong><small>LIVE PVP</small></button>
+              </div>
+              <div class="network-status" id="networkStatus" role="status">OFFLINE</div>
+            </header>
+
+            <div class="selection-settings-row">
+              <div class="picker-instruction"><span class="gi gi-helm"></span><span>SELECT A CHAMPION</span><b id="activePickerLabel">P1</b></div>
+              <div class="match-format">
+                <span class="section-overline">MATCH FORMAT</span>
+                <div class="format-switch" id="bestOfChoices">
+                  <button class="format-choice active" data-bestof="3" type="button">BEST OF 3</button>
+                  <button class="format-choice" data-bestof="5" type="button">BEST OF 5</button>
+                </div>
               </div>
             </div>
-            <div class="start-block">
-              <div class="difficulty-row" id="difficultyBlock"><span>CPU</span><button class="difficulty active" data-difficulty="normal" type="button">STANDARD</button><button class="difficulty" data-difficulty="hard" type="button">VETERAN</button><button class="difficulty" data-difficulty="expert" type="button">ELITE</button></div>
-              <button class="start-button" id="startButton" type="button"><span>ENTER THE ARENA</span><b>▶</b></button>
-              <div class="round-rule"><span>FIRST TO <b id="winsToTake">2</b> ROUNDS</span><span>SIDES REVERSE EACH ROUND</span></div>
+
+            <div class="selection-grid">
+              <button class="fighter-panel active" id="pickerPanel0" data-picker="0" type="button" aria-label="Select player one">
+                <div class="rpg-header picker-top"><span class="picker-label">PLAYER ONE</span><span class="picker-state" id="pickerState0">SELECTING</span></div>
+                <div class="picker-portrait portrait-p1">
+                  <canvas id="playerPreview0" width="320" height="240"></canvas>
+                  <span class="portrait-corner">P1</span>
+                </div>
+                <div class="picker-copy">
+                  <h2 id="playerName0">THE VANGUARD</h2>
+                  <p id="playerTitle0">RIFTBOUND SENTINEL</p>
+                  <div class="picker-ability"><span>SIGNATURE ABILITY</span><strong id="playerAbility0">RIFT BREAKER</strong></div>
+                  <p class="ability-copy" id="playerAbilityCopy0">A crushing ground rupture that launches nearby opponents.</p>
+                  <div class="stat-lines">
+                    <span>POWER<i><b id="power0"></b></i></span>
+                    <span>GUARD<i><b id="guard0"></b></i></span>
+                    <span>SPEED<i><b id="speed0"></b></i></span>
+                  </div>
+                </div>
+              </button>
+
+              <section class="roster-panel rpg-panel">
+                <div class="rpg-header roster-heading"><span>THE ROSTER</span><span class="roster-counter">04 CHAMPIONS <i>·</i> <b id="assignmentTarget">PLAYER ONE</b></span></div>
+                <div class="roster-grid">
+                  <button class="roster-card selected-p1" data-character="vanguard" type="button">
+                    <span class="roster-number">01</span><canvas width="200" height="150" data-preview="vanguard"></canvas><span class="roster-name">VANGUARD</span><span class="roster-role">RIFT SENTINEL</span><span class="roster-mark" data-marker="vanguard">P1</span>
+                  </button>
+                  <button class="roster-card" data-character="warden" type="button">
+                    <span class="roster-number">02</span><canvas width="200" height="150" data-preview="warden"></canvas><span class="roster-name">WARDEN</span><span class="roster-role">FROSTBOUND</span><span class="roster-mark" data-marker="warden"></span>
+                  </button>
+                  <button class="roster-card" data-character="goblin" type="button">
+                    <span class="roster-number">03</span><canvas width="200" height="150" data-preview="goblin"></canvas><span class="roster-name">GRIMTOOTH</span><span class="roster-role">VENOM RAIDER</span><span class="roster-mark" data-marker="goblin"></span>
+                  </button>
+                  <button class="roster-card" data-character="skeleton" type="button">
+                    <span class="roster-number">04</span><canvas width="200" height="150" data-preview="skeleton"></canvas><span class="roster-name">BONEKEEPER</span><span class="roster-role">SOUL REVENANT</span><span class="roster-mark" data-marker="skeleton"></span>
+                  </button>
+                </div>
+                <div class="roster-instruction"><span class="keycap">SELECT</span> A CHAMPION FOR <b id="rosterAssignmentTarget">PLAYER ONE</b></div>
+              </section>
+
+              <button class="fighter-panel opponent-panel" id="pickerPanel1" data-picker="1" type="button" aria-label="Select player two or CPU">
+                <div class="rpg-header picker-top"><span class="picker-label" id="pickerLabel1">CPU OPPONENT</span><span class="picker-state" id="pickerState1">READY</span></div>
+                <div class="picker-portrait portrait-p2">
+                  <canvas id="playerPreview1" width="320" height="240"></canvas>
+                  <span class="portrait-corner">P2</span>
+                </div>
+                <div class="picker-copy">
+                  <h2 id="playerName1">THE WARDEN</h2>
+                  <p id="playerTitle1">FROSTBOUND EXECUTOR</p>
+                  <div class="picker-ability"><span>SIGNATURE ABILITY</span><strong id="playerAbility1">FROST LANCE</strong></div>
+                  <p class="ability-copy" id="playerAbilityCopy1">A piercing ice bolt that slows its target.</p>
+                  <div class="stat-lines">
+                    <span>POWER<i><b id="power1"></b></i></span>
+                    <span>GUARD<i><b id="guard1"></b></i></span>
+                    <span>SPEED<i><b id="speed1"></b></i></span>
+                  </div>
+                </div>
+              </button>
             </div>
-          </footer>
+
+            <footer class="selection-footer">
+              <div class="stage-select">
+                <div class="footer-heading"><span class="section-overline">BATTLEGROUND</span><span class="stage-selected-label" id="stageSelectedLabel">THE WILDS</span></div>
+                <div class="stage-options" id="stageChoices">
+                  <button class="stage-choice active stage-forest" data-stage="forest" type="button"><span>01</span><strong>THE WILDS</strong><small>ANCIENT CANOPY</small></button>
+                  <button class="stage-choice stage-glacier" data-stage="glacier" type="button"><span>02</span><strong>FROSTFALL</strong><small>GLACIAL FRONTIER</small></button>
+                  <button class="stage-choice stage-hills" data-stage="hills" type="button"><span>03</span><strong>EMBER HILLS</strong><small>THE LAST SUNSET</small></button>
+                </div>
+              </div>
+              <div class="start-block">
+                <div class="difficulty-row" id="difficultyBlock"><span>CPU DIFFICULTY</span><button class="difficulty active" data-difficulty="normal" type="button">STANDARD</button><button class="difficulty" data-difficulty="hard" type="button">VETERAN</button><button class="difficulty" data-difficulty="expert" type="button">ELITE</button></div>
+                <button class="start-button" id="startButton" type="button"><span>ENTER THE ARENA</span><b>▶</b></button>
+                <div class="round-rule"><span>FIRST TO <b id="winsToTake">2</b> ROUNDS</span><span>SIDES REVERSE EACH ROUND</span></div>
+              </div>
+            </footer>
+          </section>
         </div>
 
         <div class="screen modal-screen" id="pauseScreen" hidden>
-          <div class="modal-panel"><div class="eyebrow">MATCH PAUSED</div><h2>THE RIFT CAN WAIT.</h2><p>Regroup. Your round will resume from this moment.</p><button class="start-button" id="resumeButton" type="button"><span>RESUME FIGHT</span><b>▶</b></button><button class="text-button" id="restartButton" type="button">RESTART MATCH</button><button class="text-button" id="menuButton" type="button">RETURN TO CHAMPION SELECT</button></div>
+          <div class="rpg-panel modal-panel">
+            <div class="rpg-header"><span>GAME PAUSED</span><span class="gi gi-shield"></span></div>
+            <div class="rpg-body">
+              <span class="section-overline">THE RIFT CAN WAIT</span>
+              <h2>Regroup, champion.</h2>
+              <p>Your match is paused. Return when you are ready.</p>
+              <button class="sage-btn modal-primary" id="resumeButton" type="button"><span>RESUME FIGHT</span><b>→</b></button>
+              <button class="sage-btn modal-secondary" id="restartButton" type="button">RESTART MATCH</button>
+              <button class="sage-btn modal-secondary" id="menuButton" type="button">CHANGE MODE / SELECT FIGHTER</button>
+            </div>
+          </div>
         </div>
 
         <div class="screen modal-screen" id="resultScreen" hidden>
-          <div class="modal-panel result-panel"><div class="eyebrow" id="resultEyebrow">MATCH COMPLETE</div><h2 id="resultTitle">VICTORY.</h2><p id="resultCopy">The arena has chosen its champion.</p><div class="result-score" id="resultScore">2 — 0</div><button class="start-button" id="rematchButton" type="button"><span>FIGHT AGAIN</span><b>▶</b></button><button class="text-button" id="resultMenuButton" type="button">CHANGE FIGHTERS / ARENA</button></div>
+          <div class="rpg-panel modal-panel result-panel">
+            <div class="rpg-header"><span id="resultEyebrow">MATCH COMPLETE</span><span class="gi gi-trophy"></span></div>
+            <div class="rpg-body">
+              <h2 id="resultTitle">VICTORY.</h2>
+              <p id="resultCopy">The arena has chosen its champion.</p>
+              <div class="result-score" id="resultScore">2 — 0</div>
+              <button class="sage-btn modal-primary" id="rematchButton" type="button"><span>FIGHT AGAIN</span><b>→</b></button>
+              <button class="sage-btn modal-secondary" id="resultMenuButton" type="button">CHANGE FIGHTERS / ARENA</button>
+            </div>
+          </div>
         </div>
 
         <div class="announcer" id="announcer" aria-live="polite"></div>
 
         <div class="touch-controls" id="touchControls" aria-label="Touch fighting controls" hidden>
           <div class="touch-movement">
-            <button class="touch-key touch-left" data-player="0" data-action="left" aria-label="Move left">◀</button>
-            <button class="touch-key touch-down" data-player="0" data-action="down" aria-label="Crouch">▼</button>
-            <button class="touch-key touch-up" data-player="0" data-action="jump" aria-label="Jump">▲</button>
-            <button class="touch-key touch-right" data-player="0" data-action="right" aria-label="Move right">▶</button>
+            <button class="touch-key touch-up" data-player="0" data-action="jump" aria-label="Jump">▲<small>JUMP</small></button>
+            <div class="dpad-mid-row">
+              <button class="touch-key touch-left" data-player="0" data-action="left" aria-label="Move left">◀</button>
+              <button class="touch-key touch-down" data-player="0" data-action="down" aria-label="Crouch">▼</button>
+              <button class="touch-key touch-right" data-player="0" data-action="right" aria-label="Move right">▶</button>
+            </div>
           </div>
-          <div class="touch-actions">
-            <button class="touch-action touch-guard" data-player="0" data-action="block" aria-label="Block"><span>GUARD</span></button>
-            <button class="touch-action touch-light" data-player="0" data-action="light" aria-label="Quick attack"><span>LIGHT</span></button>
-            <button class="touch-action touch-heavy" data-player="0" data-action="heavy" aria-label="Heavy attack"><span>HEAVY</span></button>
-            <button class="touch-action touch-kick" data-player="0" data-action="kick" aria-label="Kick"><span>KICK</span></button>
-            <button class="touch-action touch-special" data-player="0" data-action="special" aria-label="Special ability"><span>SKILL</span></button>
-            <button class="touch-action touch-dodge" data-player="0" data-action="dodge" aria-label="Dodge or evade"><span>EVADE</span></button>
+          <div class="right-combat-cluster touch-actions">
+            <button class="touch-action touch-guard" data-player="0" data-action="block" aria-label="Guard"><span class="gi gi-shield"></span><small>GUARD</small></button>
+            <button class="touch-action touch-light" data-player="0" data-action="light" aria-label="Quick attack"><span class="gi gi-sword"></span><small>LIGHT</small></button>
+            <button class="touch-action touch-heavy" data-player="0" data-action="heavy" aria-label="Heavy attack"><span class="gi gi-fist"></span><small>HEAVY</small></button>
+            <button class="touch-action touch-kick" data-player="0" data-action="kick" aria-label="Kick"><span class="gi gi-boot"></span><small>KICK</small></button>
+            <button class="touch-action touch-special" data-player="0" data-action="special" aria-label="Special ability"><span class="gi gi-bolt"></span><small>SKILL</small></button>
+            <button class="touch-action touch-dodge" data-player="0" data-action="dodge" aria-label="Dodge or evade"><span class="gi gi-wind"></span><small>EVADE</small></button>
           </div>
         </div>
       </section>
 
-      <div class="below-arena"><span id="controlHint">WASD MOVE <i>·</i> F LIGHT <i>·</i> G HEAVY <i>·</i> H KICK <i>·</i> J SPECIAL <i>·</i> K BLOCK <i>·</i> L EVADE</span><span>ESC PAUSE <i>·</i> R RESTART</span></div>
+      <div class="below-arena"><span id="controlHint">WASD MOVE <i>·</i> F LIGHT <i>·</i> G HEAVY <i>·</i> H KICK <i>·</i> J SPECIAL <i>·</i> K GUARD <i>·</i> L EVADE</span><span>ESC PAUSE <i>·</i> R RESTART</span></div>
     </main>
-    <div class="rotate-warning"><div class="rotate-icon">↻</div><strong>PLAY IN LANDSCAPE</strong><span>Turn your phone sideways for the full arena and touch controls.</span><button id="rotateButton" type="button">ENTER LANDSCAPE</button></div>
+
+    <div class="rotate-warning" id="rotateWarning">
+      <div class="rotate-icon">↻</div>
+      <strong>PLAY IN LANDSCAPE</strong>
+      <span>Turn your phone sideways for the full arena and touch controls.</span>
+      <button id="rotateButton" type="button">ENTER LANDSCAPE</button>
+    </div>
   </div>
   <script type="module" src="src/arena3d.js"></script>
 </body>
