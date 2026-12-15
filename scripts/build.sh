@@ -51,7 +51,7 @@ done
 # Gilded Night control sprites and combat icons used by the mobile fight pad.
 GILDED_SOURCE="$ROOT_DIR/gilded-night-ui-free-starter-1.0.2"
 GILDED_TARGET="$DIST_DIR/gilded-night-ui-free-starter-1.0.2"
-for FILE in controls/button_normal.png controls/button_hover.png controls/button_pressed.png icons/sword.png icons/shield.png; do
+for FILE in frames/panel_night.png frames/divider.png controls/button_normal.png controls/button_hover.png controls/button_pressed.png controls/bar_frame.png controls/bar_health.png controls/bar_mana.png controls/slot.png icons/sword.png icons/shield.png; do
   [[ -f "$GILDED_SOURCE/$FILE" ]] || { echo "Missing touch-control UI sprite: $GILDED_SOURCE/$FILE" >&2; exit 1; }
   mkdir -p "$GILDED_TARGET/$(dirname "$FILE")"
   cp "$GILDED_SOURCE/$FILE" "$GILDED_TARGET/$FILE"
