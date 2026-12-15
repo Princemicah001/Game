@@ -484,6 +484,7 @@
       stun: 0,
       invulnerable: 0,
       blocking: false,
+      parryTimer: 0,
       grounded: true,
       previousInput: emptyInput(),
       bufferedAttack: null,
@@ -1216,7 +1217,22 @@
     const rawDamage = data.damage * attacker.character.power / defender.character.defense;
     const damage = Math.max(1, Math.round(rawDamage));
     const guarded = defender.blocking && defender.facing === -incomingDirection && defender.grounded;
-    if (guarded) {
+    if (guarded && defender.parryTimer > 0) {
+      defender.parryTimer = 0;
+      defender.meter = clamp(defender.meter + 14, 0, 100);
+      attacker.stun = Math.max(attacker.stun, 0.46);
+      attacker.attack = null;
+      attacker.blocking = false;
+      attacker.state = "hurt";
+      attacker.stateTime = 0;
+      attacker.vx = -incomingDirection * 105;
+      attacker.hurtFlash = 0.16;
+      addParticles(defender.x - defender.facing * 24, defender.y - 104, "#c9f1ff", 15, 210);
+      spawnSpriteEffect("impact", defender.x - defender.facing * 8, defender.y - 108, 1.18);
+      game.hitStop = Math.max(game.hitStop, 0.065);
+      game.shake = Math.max(game.shake, 0.2);
+      playSound("block");
+    } else if (guarded) {
       const blockedDamage = Math.max(1, Math.round(damage * 0.2));
       defender.health = Math.max(0, defender.health - blockedDamage);
       defender.meter = clamp(defender.meter + 8, 0, 100);
@@ -1319,8 +1335,10 @@
       projectile.life -= dt;
       const target = game.players[projectile.owner === 0 ? 1 : 0];
       if (!target) continue;
-      const closeX = Math.abs(projectile.x - target.x) < 48;
-      const closeY = Math.abs(projectile.y - (target.y - 105)) < 78;
+      const targetWidth = target.character.hurtWidth || 25;
+      const targetHeight = target.character.hurtHeight || 132;
+      const closeX = Math.abs(projectile.x - target.x) < targetWidth + 22;
+      const closeY = Math.abs(projectile.y - (target.y - targetHeight * 0.72)) < Math.max(50, targetHeight * 0.58);
       if (closeX && closeY) {
         const source = game.players[projectile.owner];
         applyHit(source, target, projectile.data, true);
@@ -1465,6 +1483,7 @@
     if (player.state === "ko") return;
 
     const justJumped = input.jump && !player.previousInput.jump;
+    player.parryTimer = Math.max(0, player.parryTimer - dt);
     const attackPressed = action => input[action] && !player.previousInput[action];
     const requestedAction = ["special", "heavy", "kick", "light"].find(attackPressed);
     if (requestedAction) {
@@ -1476,6 +1495,8 @@
 
     if (player.stun > 0) player.stun = Math.max(0, player.stun - dt);
     const stunned = player.stun > 0;
+    const blockPressed = input.block && !player.previousInput.block;
+    if (blockPressed && !stunned && !player.attack && player.grounded) player.parryTimer = 0.16;
     player.blocking = !!(input.block && !stunned && !player.attack && player.grounded && player.dashTimer <= 0);
     const dodgePressed = attackPressed("dodge");
     const canCancelForDodge = !player.attack || player.attack.elapsed >= player.attack.data.duration * 0.62;
@@ -1534,7 +1555,7 @@
 
       if (player.dashTimer <= 0) {
         const attackMobility = player.attack ? 0.62 : 1;
-        const targetSpeed = direction * runSpeed * (player.grounded ? attackMobility : attackMobility * 0.88);
+        const targetSpeed = direction * runSpeed * (player.grounded ? attackMobility : attackMobility * 0.88) * (crouching ? 0.28 : 1);
         const acceleration = player.attack ? 980 : player.grounded ? 1500 : 680;
         player.vx = approach(player.vx, targetSpeed, acceleration * dt);
         if (!player.attack) {
