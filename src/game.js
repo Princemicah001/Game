@@ -316,11 +316,18 @@
     aiTimer: 0,
     aiInput: emptyInput(),
     soundOn: true,
+    masterVolume: 0.7,
+    codexCharacter: "vanguard",
     audio: null,
     elapsed: 0,
     backgroundOffset: 0,
     matchWinner: -1
   };
+  try {
+    const savedSettings = JSON.parse(localStorage.getItem("riftArenaSettings") || "{}");
+    if (typeof savedSettings.soundOn === "boolean") game.soundOn = savedSettings.soundOn;
+    if (Number.isFinite(savedSettings.masterVolume)) game.masterVolume = clamp(savedSettings.masterVolume, 0, 1);
+  } catch (_) {}
   window.RiftArena = { game, roster: ROSTER };
   let netSocket = null;
   let netSeat = 0;
@@ -526,6 +533,136 @@
     document.querySelectorAll(".menu-page").forEach(page => {
       page.hidden = page.id !== pageId;
     });
+    if (pageId === "settingsScreen") syncAudioUI();
+    if (pageId === "codexScreen") updateCodexUI();
+  }
+
+  function updateTitleUI() {
+    const champion = ROSTER[game.selected[0]] || ROSTER.vanguard;
+    const stage = STAGES[game.stage] || STAGES.forest;
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
+    setText("titleHeroName", champion.name);
+    setText("titleHeroRole", champion.title);
+    setText("titleHeroAbility", champion.special.label);
+    setText("titleHeroDescription", champion.special.copy);
+    setText("titleStageName", stage.name);
+    setText("titleStageSubtitle", stage.subtitle);
+    setText("lobbyFighterName", champion.name);
+    setText("lobbyFighterAbility", champion.special.label);
+    setText("lobbyStageName", stage.name);
+    const stageArt = document.getElementById("titleStageArt");
+    if (stageArt) stageArt.className = "title-world-art stage-" + game.stage;
+    document.querySelectorAll("[data-title-stage]").forEach(button => {
+      button.classList.toggle("active", button.dataset.titleStage === game.stage);
+    });
+  }
+
+  function updateCodexUI() {
+    const character = ROSTER[game.codexCharacter] || ROSTER.vanguard;
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
+    setText("codexName", character.name);
+    setText("codexRole", character.title);
+    setText("codexDescription", character.description);
+    setText("codexAbility", character.special.label);
+    setText("codexAbilityCopy", character.special.copy);
+    ["power", "guard", "speed"].forEach(stat => {
+      const element = document.getElementById("codex" + stat[0].toUpperCase() + stat.slice(1));
+      if (element) element.style.width = character.stats[stat] + "%";
+    });
+    document.querySelectorAll("[data-codex]").forEach(button => {
+      button.classList.toggle("active", button.dataset.codex === game.codexCharacter);
+    });
+    renderSelectionPreviews();
+  }
+
+  function syncAudioUI() {
+    const volume = Math.round(game.masterVolume * 100);
+    const soundButtons = [
+      document.getElementById("settingsSoundToggle"),
+      document.getElementById("pauseSoundToggle")
+    ];
+    soundButtons.forEach(button => {
+      if (!button) return;
+      button.classList.toggle("on", game.soundOn);
+      button.setAttribute("aria-pressed", String(game.soundOn));
+      const label = button.querySelector("b");
+      if (label) label.textContent = game.soundOn ? "ON" : "OFF";
+    });
+    ["masterVolume", "pauseMasterVolume"].forEach(id => {
+      const slider = document.getElementById(id);
+      if (slider) slider.value = String(volume);
+    });
+    ["volumeValue", "pauseVolumeValue"].forEach(id => {
+      const output = document.getElementById(id);
+      if (output) output.textContent = volume + "%";
+    });
+    if (ui.soundGlyph) ui.soundGlyph.textContent = game.soundOn ? "SOUND ON" : "SOUND OFF";
+    if (ui.soundButton) ui.soundButton.setAttribute("aria-label", game.soundOn ? "Mute sound" : "Enable sound");
+  }
+
+  function setSoundEnabled(enabled) {
+    game.soundOn = !!enabled;
+    if (game.soundOn) {
+      playCombatMusic();
+      playSound("start");
+    } else {
+      stopCombatMusic();
+    }
+    persistAudioSettings();
+    syncAudioUI();
+  }
+
+  function setMasterVolume(value) {
+    game.masterVolume = clamp(Number(value) / 100, 0, 1);
+    if (game.music) game.music.volume = 0.24 * game.masterVolume;
+    persistAudioSettings();
+    syncAudioUI();
+  }
+
+  function persistAudioSettings() {
+    try {
+      localStorage.setItem("riftArenaSettings", JSON.stringify({
+        soundOn: game.soundOn,
+        masterVolume: game.masterVolume
+      }));
+    } catch (_) {}
+  }
+
+  function showPauseTab(tab) {
+    const map = {
+      overview: ["pauseOverview", "MATCH OVERVIEW"],
+      settings: ["pauseSettings", "AUDIO SETTINGS"],
+      controls: ["pauseControls", "COMBAT CONTROLS"]
+    };
+    const selected = map[tab] || map.overview;
+    Object.entries(map).forEach(([key, value]) => {
+      const panel = document.getElementById(value[0]);
+      if (panel) panel.hidden = key !== tab;
+    });
+    document.querySelectorAll("[data-pause-tab]").forEach(button => {
+      button.classList.toggle("active", button.dataset.pauseTab === tab);
+    });
+    const title = document.getElementById("pausePanelTitle");
+    if (title) title.textContent = selected[1];
+    syncAudioUI();
+  }
+
+  function updatePauseSummary() {
+    const values = {
+      pauseRoundValue: String(game.round).padStart(2, "0"),
+      pauseScoreValue: game.wins.join(" : "),
+      pauseStageValue: (STAGES[game.stage] || STAGES.forest).name
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    });
   }
 
   function prepareRound(roundNumber) {
@@ -626,6 +763,7 @@
     if (sigil2) sigil2.textContent = b.character.name.replace(/[^A-Z]/gi, "").slice(0, 2);
     ui.fighterSide1.textContent = "P1 · " + game.wins[0];
     ui.fighterSide2.textContent = (game.mode === "cpu" ? "CPU" : "P2") + " · " + game.wins[1];
+    updatePauseSummary();
   }
 
   function updateSelectionUI() {
@@ -668,6 +806,8 @@
     });
     document.querySelectorAll("[data-bestof]").forEach(button => button.classList.toggle("active", Number(button.dataset.bestof) === game.bestOf));
     ui.stageSelectedLabel.textContent = STAGES[game.stage].name;
+    updateTitleUI();
+    updateCodexUI();
     renderSelectionPreviews();
   }
 
@@ -690,10 +830,11 @@
     if (ui.connectionLabel) ui.connectionLabel.innerHTML = "<i></i> " + (mode === "online" ? "ONLINE READY" : mode === "local" ? "LOCAL VERSUS" : "LOCAL COMBAT");
     const lobbyCopy = document.getElementById("lobbyStatusCopy");
     if (lobbyCopy) lobbyCopy.textContent = mode === "online"
-      ? "Matchmaking will connect you to another live player."
+      ? "Your fighter and battleground will be sent to the live matchmaking queue."
       : mode === "local"
-        ? "Two players share the same keyboard and arena."
+        ? "Two players share the keyboard: Player One uses WASD and Player Two uses the arrow keys."
         : "Choose a champion and challenge the arena guardian.";
+    updateTitleUI();
     if (mode === "online") setNetworkStatus("READY TO FIND OPPONENT", "idle");
     else if (ui.networkStatus) setNetworkStatus("OFFLINE", "idle");
     document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
@@ -746,6 +887,8 @@
     const targets = [
       [ui.playerPreview0, game.selected[0]],
       [ui.playerPreview1, game.selected[1]],
+      [document.getElementById("titleHeroPreview"), game.selected[0]],
+      [document.getElementById("codexHeroPreview"), game.codexCharacter],
       ...Array.from(document.querySelectorAll("[data-preview]")).map(canvas => [canvas, canvas.dataset.preview])
     ];
     for (const [preview, id] of targets) {
@@ -1138,12 +1281,12 @@
   };
 
   function playSound(type) {
-    if (!game.soundOn) return;
+    if (!game.soundOn || game.masterVolume <= 0) return;
     const source = SOUND_BANK[type] || SOUND_BANK.hit;
     try {
       const sound = new Audio(source);
       sound.preload = "auto";
-      sound.volume = type === "special" || type === "win" ? 0.72 : 0.56;
+      sound.volume = (type === "special" || type === "win" ? 0.72 : 0.56) * game.masterVolume;
       sound.play().catch(() => {});
     } catch (_) {
       // Audio is optional; combat remains playable when a browser blocks media.
@@ -1156,8 +1299,8 @@
       if (!game.music) {
         game.music = new Audio("assets/audio/music-game.ogg");
         game.music.loop = true;
-        game.music.volume = 0.24;
       }
+      game.music.volume = 0.24 * game.masterVolume;
       if (game.music.paused) game.music.play().catch(() => {});
     } catch (_) {}
   }
@@ -1703,6 +1846,8 @@
       ui.pause.hidden = false;
       ui.hud.hidden = false;
       ui.controls.hidden = true;
+      updatePauseSummary();
+      showPauseTab("overview");
     } else if (game.phase === "paused") {
       game.phase = game.resumePhase || "fight";
       ui.pause.hidden = true;
@@ -1849,6 +1994,64 @@
   const backToTitleButton = document.getElementById("backToTitleButton");
   if (backToTitleButton) backToTitleButton.addEventListener("click", () => showMenuPage("titleScreen"));
 
+  const codexButton = document.getElementById("championCodexButton");
+  if (codexButton) codexButton.addEventListener("click", () => {
+    game.codexCharacter = game.selected[0];
+    showMenuPage("codexScreen");
+  });
+
+  const settingsButton = document.getElementById("settingsButton");
+  if (settingsButton) settingsButton.addEventListener("click", () => showMenuPage("settingsScreen"));
+
+  const titleChangeChampionButton = document.getElementById("titleChangeChampionButton");
+  if (titleChangeChampionButton) titleChangeChampionButton.addEventListener("click", () => {
+    setMode("cpu");
+    showMenuPage("selectionScreen");
+  });
+
+  const backFromCodexButton = document.getElementById("backFromCodexButton");
+  if (backFromCodexButton) backFromCodexButton.addEventListener("click", () => showMenuPage("titleScreen"));
+
+  const backFromSettingsButton = document.getElementById("backFromSettingsButton");
+  if (backFromSettingsButton) backFromSettingsButton.addEventListener("click", () => showMenuPage("titleScreen"));
+
+  document.querySelectorAll("[data-title-stage]").forEach(button => {
+    button.addEventListener("click", () => setStage(button.dataset.titleStage));
+  });
+
+  document.querySelectorAll("[data-codex]").forEach(button => {
+    button.addEventListener("click", () => {
+      game.codexCharacter = button.dataset.codex;
+      updateCodexUI();
+    });
+  });
+
+  const codexSelectButton = document.getElementById("codexSelectButton");
+  if (codexSelectButton) codexSelectButton.addEventListener("click", () => {
+    game.selected[0] = game.codexCharacter;
+    if (game.selected[0] === game.selected[1]) {
+      const roster = Object.keys(ROSTER);
+      game.selected[1] = roster[(roster.indexOf(game.selected[0]) + 1) % roster.length];
+    }
+    game.activePicker = 0;
+    updateSelectionUI();
+    showMenuPage("selectionScreen");
+  });
+
+  document.querySelectorAll("[data-pause-tab]").forEach(button => {
+    button.addEventListener("click", () => showPauseTab(button.dataset.pauseTab));
+  });
+
+  const resumeFightButton = document.getElementById("resumeFightButton");
+  if (resumeFightButton) resumeFightButton.addEventListener("click", togglePause);
+
+  [document.getElementById("settingsSoundToggle"), document.getElementById("pauseSoundToggle")].forEach(button => {
+    if (button) button.addEventListener("click", () => setSoundEnabled(!game.soundOn));
+  });
+  [document.getElementById("masterVolume"), document.getElementById("pauseMasterVolume")].forEach(slider => {
+    if (slider) slider.addEventListener("input", () => setMasterVolume(slider.value));
+  });
+
   const backFromSelectionButton = document.getElementById("backFromSelectionButton");
   if (backFromSelectionButton) backFromSelectionButton.addEventListener("click", () => {
     if (game.mode === "online" && netSearching) {
@@ -1927,11 +2130,7 @@
   });
 
   document.getElementById("soundButton").addEventListener("click", () => {
-    game.soundOn = !game.soundOn;
-    ui.soundGlyph.textContent = game.soundOn ? "SOUND ON" : "SOUND OFF";
-    ui.soundButton.setAttribute("aria-label", game.soundOn ? "Mute sound" : "Enable sound");
-    if (game.soundOn) { playCombatMusic(); playSound("start"); }
-    else stopCombatMusic();
+    setSoundEnabled(!game.soundOn);
   });
 
   document.getElementById("fullscreenButton").addEventListener("click", async () => {
@@ -1978,6 +2177,7 @@
   setMode("cpu");
   setStage("forest");
   updateSelectionUI();
+  syncAudioUI();
   showMenuPage("titleScreen");
   ui.hud.hidden = true;
   ui.menu.hidden = false;
