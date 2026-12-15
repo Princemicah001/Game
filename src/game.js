@@ -898,7 +898,7 @@
       ...Array.from(document.querySelectorAll("[data-preview]")).map(canvas => [canvas, canvas.dataset.preview])
     ];
     for (const [preview, id] of targets) {
-      if (!preview) continue;
+      if (!preview || preview.closest("[hidden]")) continue;
       const character = ROSTER[id];
       const sheets = characterSheets[id];
       const image = sheets && sheets.idle;
