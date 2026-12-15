@@ -457,3 +457,214 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
     outline:2px solid rgba(233,197,117,.95);outline-offset:2px
   }
 }
+
+
+/* Champion select redesign: readable typography and a dedicated, visible mode row. */
+#menuScreen.select-screen{
+  grid-template-rows:46px 58px minmax(0,1fr) 136px;
+  gap:9px;
+  padding:12px clamp(14px,1.8vw,30px) 12px;
+}
+#menuScreen .select-topline{
+  display:grid;
+  grid-template-columns:minmax(105px,auto) minmax(0,1fr) minmax(120px,auto);
+  align-items:center;
+  gap:12px;
+  overflow:visible;
+}
+#menuScreen .select-kicker{
+  font-size:11px;
+  letter-spacing:.18em;
+  white-space:nowrap;
+}
+#menuScreen .rune-mark{font-size:16px}
+#menuScreen .mode-switch{
+  justify-self:center;
+  flex-wrap:nowrap;
+  justify-content:center;
+  gap:9px;
+  min-width:0;
+}
+#menuScreen .mode-choice{
+  min-width:128px;
+  min-height:42px;
+  justify-content:center;
+  gap:9px;
+  padding:0 14px;
+  font-size:11px;
+  letter-spacing:.12em;
+  white-space:nowrap;
+}
+#menuScreen .mode-choice small{font-size:9px}
+#menuScreen .network-status{
+  justify-self:end;
+  margin:0;
+  min-height:0;
+  font-size:10px;
+  letter-spacing:.12em;
+  text-align:right;
+  white-space:nowrap;
+}
+#menuScreen .selection-title h1{
+  font-size:clamp(21px,2.1vw,31px);
+}
+#menuScreen .section-overline{font-size:10px}
+#menuScreen .format-choice{
+  min-height:36px;
+  padding:0 14px;
+  font-size:10px;
+}
+#menuScreen .selection-grid{gap:12px}
+#menuScreen .fighter-panel{
+  grid-template-rows:22px minmax(0,1fr) auto;
+  gap:7px;
+  padding:0 7px 6px;
+}
+#menuScreen .picker-label{font-size:11px}
+#menuScreen .picker-state{font-size:10px}
+#menuScreen .portrait-corner{
+  min-width:34px;
+  height:32px;
+  font-size:10px;
+}
+#menuScreen .picker-copy h2{
+  font-size:clamp(15px,1.15vw,19px);
+}
+#menuScreen .picker-copy>p{font-size:10px}
+#menuScreen .picker-ability{margin-top:8px;padding-top:7px}
+#menuScreen .picker-ability span{font-size:9px}
+#menuScreen .picker-ability strong{font-size:11px}
+#menuScreen .ability-copy{font-size:9px!important}
+#menuScreen .stat-lines{gap:9px;margin-top:8px}
+#menuScreen .stat-lines span{font-size:9px}
+#menuScreen .stat-lines i{height:9px}
+#menuScreen .roster-panel{
+  grid-template-rows:24px minmax(0,1fr) 0;
+  gap:7px;
+  padding:0 8px 4px;
+}
+#menuScreen .roster-counter{font-size:10px}
+#menuScreen .roster-grid{gap:8px}
+#menuScreen .roster-card{
+  grid-template-rows:minmax(0,1fr) 21px 14px;
+  padding:5px 9px 6px;
+}
+#menuScreen .roster-number{font-size:10px}
+#menuScreen .roster-name{font-size:12px}
+#menuScreen .roster-role{font-size:9px}
+#menuScreen .roster-mark{
+  min-width:34px;
+  height:28px;
+  font-size:9px;
+}
+#menuScreen .selection-footer{
+  grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);
+  gap:14px;
+  padding-top:8px;
+}
+#menuScreen .stage-select{grid-template-rows:17px minmax(0,1fr);gap:6px}
+#menuScreen .stage-selected-label{font-size:10px}
+#menuScreen .stage-options{gap:8px}
+#menuScreen .stage-choice{padding:0 10px 8px}
+#menuScreen .stage-choice>span{font-size:9px}
+#menuScreen .stage-choice strong{font-size:12px}
+#menuScreen .stage-choice small{font-size:9px}
+#menuScreen .start-block{grid-template-rows:25px minmax(0,1fr) 0;gap:6px}
+#menuScreen .difficulty-row{gap:7px}
+#menuScreen .difficulty-row>span{font-size:10px}
+#menuScreen .difficulty{min-height:31px;font-size:9px;padding:0 8px}
+#menuScreen .start-button{min-height:52px;font-size:14px;padding:0 18px}
+#menuScreen .start-button b{min-width:27px;height:27px;font-size:14px}
+
+/* Short landscape viewports must remain legible; never collapse menu text to 4–6px. */
+@media(max-height:560px) and (orientation:landscape){
+  #menuScreen.select-screen{
+    grid-template-rows:38px 42px minmax(0,1fr) 102px;
+    gap:5px;
+    padding:6px 10px 7px;
+  }
+  #menuScreen .select-topline{
+    grid-template-columns:minmax(85px,auto) minmax(0,1fr) minmax(90px,auto);
+    gap:6px;
+  }
+  #menuScreen .select-kicker{font-size:9px;gap:5px}
+  #menuScreen .rune-mark{font-size:13px}
+  #menuScreen .mode-switch{gap:5px}
+  #menuScreen .mode-choice{
+    min-width:106px;
+    min-height:34px;
+    padding:0 8px;
+    gap:6px;
+    font-size:9px;
+  }
+  #menuScreen .mode-choice small{font-size:8px}
+  #menuScreen .network-status{font-size:8px;letter-spacing:.08em}
+  #menuScreen .selection-title{padding-bottom:3px}
+  #menuScreen .selection-title h1{font-size:clamp(16px,1.55vw,22px)}
+  #menuScreen .section-overline{font-size:8px}
+  #menuScreen .format-choice{min-height:29px;font-size:8px;padding:0 9px}
+  #menuScreen .selection-grid{gap:5px}
+  #menuScreen .fighter-panel{
+    grid-template-rows:17px minmax(0,1fr) auto;
+    gap:3px;
+    border-width:8px;
+    padding:0 4px 3px;
+  }
+  #menuScreen .picker-label{font-size:9px}
+  #menuScreen .picker-state{font-size:8px}
+  #menuScreen .picker-copy h2{font-size:clamp(12px,1vw,15px);margin:0 0 2px}
+  #menuScreen .picker-copy>p{font-size:8px}
+  #menuScreen .picker-ability{margin-top:3px;padding-top:3px}
+  #menuScreen .picker-ability span{font-size:7px}
+  #menuScreen .picker-ability strong{font-size:8px}
+  #menuScreen .ability-copy{display:none}
+  #menuScreen .stat-lines{gap:4px;margin-top:3px}
+  #menuScreen .stat-lines span{font-size:7px}
+  #menuScreen .stat-lines i{height:5px}
+  #menuScreen .roster-panel{
+    grid-template-rows:17px minmax(0,1fr) 0;
+    gap:3px;
+    border-width:8px;
+    padding:0 4px 2px;
+  }
+  #menuScreen .roster-counter{font-size:8px}
+  #menuScreen .roster-grid{gap:4px}
+  #menuScreen .roster-card{
+    grid-template-rows:minmax(0,1fr) 16px 10px;
+    gap:0;
+    padding:2px 5px 3px;
+    border-width:6px;
+  }
+  #menuScreen .roster-number{top:4px;left:5px;font-size:8px}
+  #menuScreen .roster-name{font-size:9px}
+  #menuScreen .roster-role{font-size:7px}
+  #menuScreen .roster-mark{top:3px;right:4px;min-width:25px;height:21px;font-size:7px}
+  #menuScreen .selection-footer{
+    grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr);
+    gap:6px;
+    padding-top:4px;
+  }
+  #menuScreen .stage-select{grid-template-rows:12px minmax(0,1fr);gap:3px}
+  #menuScreen .stage-selected-label{font-size:8px}
+  #menuScreen .stage-options{gap:4px}
+  #menuScreen .stage-choice{padding:0 5px 4px}
+  #menuScreen .stage-choice>span{top:3px;left:5px;font-size:7px}
+  #menuScreen .stage-choice strong{font-size:9px}
+  #menuScreen .stage-choice small{font-size:7px}
+  #menuScreen .start-block{grid-template-rows:20px minmax(0,1fr) 0;gap:3px}
+  #menuScreen .difficulty-row{gap:4px}
+  #menuScreen .difficulty-row>span{font-size:8px}
+  #menuScreen .difficulty{min-height:24px;font-size:7px;padding:0 4px}
+  #menuScreen .start-button{min-height:38px;font-size:10px;padding:0 10px}
+  #menuScreen .start-button b{min-width:20px;height:20px;font-size:10px}
+}
+
+/* Keep the mode controls on one intentional row on narrow landscape phones. */
+@media(max-width:820px) and (orientation:landscape){
+  #menuScreen .select-topline{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:4px}
+  #menuScreen .select-kicker{display:none}
+  #menuScreen .mode-switch{grid-row:1;justify-self:center;width:100%;gap:4px}
+  #menuScreen .mode-choice{flex:1;min-width:0;padding:0 5px;font-size:8px}
+  #menuScreen .mode-choice small{font-size:7px}
+  #menuScreen .network-status{grid-row:2;justify-self:center;font-size:7px}
+}
