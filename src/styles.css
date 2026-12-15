@@ -669,3 +669,107 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
   #menuScreen .mode-choice small{font-size:7px}
   #menuScreen .network-status{grid-row:2;justify-self:center;font-size:7px}
 }
+
+
+/* Visibility safety pass: expose menu details and preserve access on short viewports. */
+#menuScreen.select-screen{
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  align-content:start;
+  grid-template-rows:minmax(46px,auto) minmax(48px,auto) minmax(300px,1fr) minmax(132px,auto);
+}
+#menuScreen .select-topline,
+#menuScreen .selection-title,
+#menuScreen .selection-grid,
+#menuScreen .selection-footer{min-width:0}
+#menuScreen .selection-grid{min-height:300px}
+#menuScreen .fighter-panel,
+#menuScreen .roster-panel,
+#menuScreen .roster-grid,
+#menuScreen .roster-card{min-height:0}
+#menuScreen .roster-panel{
+  grid-template-rows:24px minmax(0,1fr) 18px;
+}
+#menuScreen .roster-instruction{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:0 4px;
+  color:#b9c2ce;
+  font-size:9px;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  overflow:hidden;
+}
+#menuScreen .roster-instruction b{color:#f0d18b}
+#menuScreen .ability-copy{
+  display:block;
+  white-space:normal;
+  line-height:1.35;
+  overflow:visible;
+  text-overflow:clip;
+}
+#menuScreen .start-block{
+  grid-template-rows:minmax(24px,auto) minmax(48px,1fr) minmax(12px,auto);
+}
+#menuScreen .round-rule{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  color:#aab5c4;
+  font-size:8px;
+  letter-spacing:.07em;
+  white-space:nowrap;
+}
+#menuScreen .round-rule b{color:#f0d18b}
+
+/* Compact screens scroll the selection panel instead of cutting off its footer. */
+@media(max-height:560px) and (orientation:landscape){
+  #menuScreen.select-screen{
+    overflow-y:auto;
+    grid-template-rows:minmax(38px,auto) minmax(38px,auto) minmax(260px,1fr) minmax(116px,auto);
+    gap:5px;
+    padding-bottom:10px;
+  }
+  #menuScreen .selection-grid{min-height:260px}
+  #menuScreen .roster-panel{grid-template-rows:18px minmax(0,1fr) 14px}
+  #menuScreen .roster-instruction{display:flex;font-size:7px}
+  #menuScreen .ability-copy{display:block;font-size:7px!important;line-height:1.2}
+  #menuScreen .start-block{grid-template-rows:20px minmax(38px,1fr) 11px}
+  #menuScreen .round-rule{display:flex;font-size:7px}
+}
+
+/* Keep the global utility controls visible in mobile landscape instead of hiding the top bar. */
+@media(pointer:coarse) and (orientation:landscape){
+  .topbar{
+    display:flex;
+    height:34px;
+    flex:0 0 34px;
+    padding:0 max(8px,env(safe-area-inset-left));
+  }
+  .brand-mark{width:23px;height:23px;font-size:16px}
+  .brand-copy strong{font-size:9px}
+  .brand-copy small{font-size:6px}
+  .connection-label{font-size:7px}
+  .icon-button{min-height:28px;padding:0 9px;font-size:8px}
+  .main-content{height:calc(100dvh - 34px);flex:1 1 auto;min-height:0;padding:0}
+  .arena-shell{height:100%;min-height:0}
+  #menuScreen.select-screen{
+    grid-template-rows:58px 38px minmax(265px,1fr) minmax(116px,auto);
+    overflow-y:auto;
+  }
+  #menuScreen .select-topline{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:12px 34px 12px;
+    gap:2px;
+  }
+  #menuScreen .select-kicker{display:flex;justify-self:center;font-size:8px}
+  #menuScreen .mode-switch{grid-row:2;justify-self:center;width:min(100%,540px);gap:5px}
+  #menuScreen .mode-choice{flex:1;min-width:0;min-height:32px;padding:0 5px;font-size:8px}
+  #menuScreen .mode-choice small{font-size:7px}
+  #menuScreen .network-status{grid-row:3;justify-self:center;font-size:7px}
+  #menuScreen .selection-grid{min-height:265px}
+  .below-arena{display:flex;font-size:7px}
+}
