@@ -254,7 +254,7 @@
     flyingKick: { animation: "flyingKick", spriteAnimation: "kick", duration: 0.72, startup: 0.095, activeEnd: 0.48, damage: 15, reach: 158, stun: 0.48, knock: 188, lift: 28, meter: 14, hitbox: { x: 22, y: -142, w: 146, h: 94 } },
     jumpSlash: { animation: "jumpSlash", spriteAnimation: "heavy", duration: 0.77, startup: 0.12, activeEnd: 0.49, damage: 16, reach: 150, stun: 0.48, knock: 190, lift: 22, meter: 15, hitbox: { x: 26, y: -166, w: 134, h: 88 } },
     airPunch: { animation: "airPunch", spriteAnimation: "light", duration: 0.48, startup: 0.08, activeEnd: 0.28, damage: 8, reach: 112, stun: 0.27, knock: 110, lift: 10, meter: 9, hitbox: { x: 22, y: -138, w: 94, h: 62 } },
-    crouchLight: { animation: "crouchLight", spriteAnimation: "crouchAttack", duration: 0.43, startup: 0.11, activeEnd: 0.26, damage: 8, reach: 112, stun: 0.28, knock: 110, meter: 10, low: true, hitbox: { x: 22, y: -78, w: 96, h: 46 } }
+    crouchLight: { animation: "crouchLight", spriteAnimation: "light", duration: 0.43, startup: 0.11, activeEnd: 0.26, damage: 8, reach: 112, stun: 0.28, knock: 110, meter: 10, low: true, hitbox: { x: 22, y: -78, w: 96, h: 46 } }
   };
   const DIFFICULTY = {
     normal: { reaction: 0.25, accuracy: 0.67, aggression: 0.55, guard: 0.22 },
@@ -1151,12 +1151,13 @@
 
   function resolveAttackMove(player, action, input) {
     if (action === "special") return "special";
-    if (!player.grounded) {
+    if (!player.grounded || input.jump) {
       if (action === "heavy") return "jumpSlash";
       if (action === "kick") return "flyingKick";
       return "airPunch";
     }
     if (action === "light") {
+      if (input.down) return "crouchLight";
       if (input.up) return "uppercut";
       const moves = ["light", "lightAlt"];
       const step = player.comboMoveTimer > 0 ? player.comboStep.light : 0;
