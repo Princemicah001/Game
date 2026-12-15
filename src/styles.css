@@ -755,7 +755,7 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
   .connection-label{font-size:7px}
   .icon-button{min-height:28px;padding:0 9px;font-size:8px}
   .main-content{height:calc(100dvh - 34px);flex:1 1 auto;min-height:0;padding:0}
-  .arena-shell{height:100%;min-height:0}
+  .arena-shell{height:calc(100% - 16px);min-height:0}
   #menuScreen.select-screen{
     grid-template-rows:58px 38px minmax(265px,1fr) minmax(116px,auto);
     overflow-y:auto;
