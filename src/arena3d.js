@@ -3,7 +3,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 (() => {
   "use strict";
-  const W = 1280, GROUND = 585, MODEL_HEIGHT = 3.05;
+  const W = 1280, GROUND = 585;
+  const MODEL_HEIGHTS = { vanguard: 2.18, warden: 2.32, goblin: 1.78, skeleton: 2.06 };
   const ADVENTURERS = "https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0@672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/";
   const SKELETONS = "https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0@15b62b9bad122f72926c10fb14d622c73819fa54/addons/kaykit_character_pack_skeletons/Characters/gltf/";
   const MODEL_FILES = {
@@ -13,27 +14,48 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     skeleton: SKELETONS + "Skeleton_Warrior.glb"
   };
   const CLIPS = {
-    idle: "Idle",
-    run: "Running_A",
-    jump: "Jump_Full_Short",
-    fall: "Jump_Full_Long",
-    light: "Unarmed_Melee_Attack_Punch_A",
-    crouchLight: "Unarmed_Melee_Attack_Punch_B",
-    heavy: "1H_Melee_Attack_Chop",
-    kick: "Unarmed_Melee_Attack_Kick",
-    special: "Spellcast_Shoot",
-    block: "Blocking",
-    hurt: "Hit_A",
-    death: "Death_A"
+    idle: ["Idle"],
+    walk: ["Walking_A", "Walking_B"],
+    run: ["Running_A", "Running_B"],
+    jump: ["Jump_Full_Short", "Jump_Start"],
+    jumpIdle: ["Jump_Idle", "Jump_Full_Short"],
+    fall: ["Jump_Full_Long", "Jump_Full_Short"],
+    crouch: ["Crouching", "Walking_A"],
+    light: ["Unarmed_Melee_Attack_Punch_A"],
+    lightAlt: ["Unarmed_Melee_Attack_Punch_B", "Unarmed_Melee_Attack_Punch_A"],
+    uppercut: ["Unarmed_Melee_Attack_Punch_B", "Unarmed_Melee_Attack_Punch_A"],
+    heavy: ["1H_Melee_Attack_Chop"],
+    swordHorizontal: ["1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop"],
+    swordDiagonal: ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Chop"],
+    swordStab: ["1H_Melee_Attack_Stab", "1H_Melee_Attack_Chop"],
+    swordSpin: ["2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "1H_Melee_Attack_Slice_Horizontal"],
+    dualChop: ["Dualwield_Melee_Attack_Chop", "1H_Melee_Attack_Chop"],
+    dualSlice: ["Dualwield_Melee_Attack_Slice", "1H_Melee_Attack_Slice_Horizontal"],
+    dualStab: ["Dualwield_Melee_Attack_Stab", "1H_Melee_Attack_Stab"],
+    kick: ["Unarmed_Melee_Attack_Kick"],
+    roundKick: ["Unarmed_Melee_Attack_Kick"],
+    spinKick: ["Unarmed_Melee_Attack_Kick"],
+    sweepKick: ["Unarmed_Melee_Attack_Kick"],
+    flyingKick: ["Unarmed_Melee_Attack_Kick"],
+    jumpSlash: ["1H_Melee_Attack_Jump_Chop", "1H_Melee_Attack_Chop"],
+    airPunch: ["Unarmed_Melee_Attack_Punch_A"],
+    special: ["Spellcast_Shoot", "Spellcast_Raise"],
+    dodgeForward: ["Dodge_Forward", "Running_A"],
+    dodgeBack: ["Dodge_Backward", "Dodge_Forward", "Running_A"],
+    block: ["Blocking", "Block"],
+    hurt: ["Hit_A", "Hit_B"],
+    death: ["Death_A", "Death_B"]
   };
   const ROLE_BY_STATE = (player) => {
     if (player.state === "ko") return "death";
     if (player.state === "hurt") return "hurt";
     if (player.state === "fall") return "fall";
-    if (player.state === "block") return "block";
-    if (player.state === "jump") return "jump";
-    if (player.state === "run" || player.state === "dash") return "run";
-    if (player.state === "attack" && player.attack) return player.attack.type;
+    if (player.blocking || player.state === "block") return "block";
+    if (player.state === "dash") return player.dashDirection === player.facing ? "dodgeForward" : "dodgeBack";
+    if (player.attack) return player.attack.type;
+    if (!player.grounded) return player.vy < -80 ? "jump" : "jumpIdle";
+    if (player.state === "crouch") return "crouch";
+    if (Math.abs(player.vx) > 24 || player.state === "run") return "run";
     return "idle";
   };
 
@@ -146,13 +168,85 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
   function resize() {
     const rect = shell.getBoundingClientRect();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(Math.max(1, Math.floor(rect.width)), Math.max(1, Math.floor(rect.height)), false);
+    const width = Math.max(1, Math.floor(rect.width));
+    const height = Math.max(1, Math.floor(rect.height));
+    const aspect = width / height;
+    const viewHeight = Math.max(9, 16 / aspect);
+    camera.left = -8;
+    camera.right = 8;
+    camera.top = viewHeight / 2;
+    camera.bottom = -viewHeight / 2;
+    const targetY = viewHeight * 0.3125;
+    camera.position.set(0, targetY, 22);
+    camera.lookAt(0, targetY, 0);
+    camera.updateProjectionMatrix();
+    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.15 : 1.5));
+    renderer.setSize(width, height, false);
   }
   new ResizeObserver(resize).observe(shell);
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("orientationchange", resize, { passive: true });
   resize();
+
+  function createWeapon(kind) {
+    const group = new THREE.Group();
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc8d5e2, metalness: 0.82, roughness: 0.24 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x38251b, roughness: 0.82 });
+    const glow = new THREE.MeshStandardMaterial({
+      color: kind === "staff" ? 0x80d9ed : 0xf0d58d,
+      emissive: kind === "staff" ? 0x287f9d : 0x8b5820,
+      emissiveIntensity: 0.72, metalness: 0.35, roughness: 0.28
+    });
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, kind === "staff" ? 1.2 : 0.34, 7), dark);
+    handle.position.y = kind === "staff" ? 0.54 : 0.02;
+    group.add(handle);
+    if (kind === "staff") {
+      const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.19, 1), glow);
+      head.position.y = 1.2;
+      group.add(head);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 6, 12), steel);
+      collar.position.y = 0.99;
+      group.add(collar);
+    } else {
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.075, 0.1), steel);
+      guard.position.y = 0.22;
+      group.add(guard);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.78, 0.045), steel);
+      blade.position.y = 0.65;
+      group.add(blade);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.2, 4), steel);
+      tip.position.y = 1.14;
+      group.add(tip);
+      const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), glow);
+      pommel.position.y = -0.19;
+      group.add(pommel);
+    }
+    group.rotation.z = -0.18;
+    group.scale.setScalar(kind === "staff" ? 0.82 : 0.88);
+    return group;
+  }
+
+  function attachWeapons(model, characterId) {
+    const bones = [];
+    model.traverse(object => { if (object.isBone) bones.push(object); });
+    const rightHand = bones.find(bone => /hand/i.test(bone.name) && /(right|_r|\.r|righthand)/i.test(bone.name));
+    const leftHand = bones.find(bone => /hand/i.test(bone.name) && /(left|_l|\.l|lefthand)/i.test(bone.name));
+    const kind = characterId === "warden" ? "staff" : "sword";
+    if (rightHand) {
+      const weapon = createWeapon(kind);
+      weapon.position.set(0, -0.025, 0.035);
+      weapon.rotation.x = Math.PI / 2;
+      rightHand.add(weapon);
+    }
+    if (characterId === "goblin" && leftHand) {
+      const offhand = createWeapon("sword");
+      offhand.scale.setScalar(0.58);
+      offhand.position.set(0, -0.015, 0.025);
+      offhand.rotation.x = Math.PI / 2;
+      leftHand.add(offhand);
+    }
+  }
 
   async function createFighter(index, characterId) {
     const file = MODEL_FILES[characterId] || MODEL_FILES.vanguard;
@@ -162,9 +256,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     const bounds = new THREE.Box3().setFromObject(model);
     const size = new THREE.Vector3();
     bounds.getSize(size);
-    const scale = MODEL_HEIGHT / Math.max(0.01, size.y);
+    const targetHeight = MODEL_HEIGHTS[characterId] || MODEL_HEIGHTS.vanguard;
+    const scale = targetHeight / Math.max(0.01, size.y);
     model.scale.setScalar(scale);
-    model.position.y = -bounds.min.y * scale;
+    model.position.set(-((bounds.min.x + bounds.max.x) * 0.5) * scale, -bounds.min.y * scale, 0);
+    attachWeapons(model, characterId);
     model.traverse(object => {
       if (!object.isMesh) return;
       object.castShadow = true;
@@ -182,25 +278,59 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
       scene.remove(fighters[index].holder);
       fighters[index].mixer.stopAllAction();
     }
-    fighters[index] = { id: characterId, holder, mixer, clips, current: null, currentName: "" };
+    fighters[index] = { id: characterId, holder, model, mixer, clips, layers: { base: null, attack: null }, attackRef: null };
     lastRoles[index] = "";
     lastAttack[index] = null;
   }
 
-  function playRole(entry, role, restart = false) {
-    const clipName = CLIPS[role] || CLIPS.idle;
-    const clip = entry.clips.get(clipName) || entry.clips.get("Idle");
-    if (!clip) return;
-    if (entry.currentName === clip.name && !restart) return;
+  function findClip(entry, role) {
+    const candidates = Array.isArray(CLIPS[role]) ? CLIPS[role] : [CLIPS[role] || role];
+    for (const name of candidates) {
+      const clip = entry.clips.get(name);
+      if (clip) return clip;
+    }
+    return null;
+  }
+
+  function upperBodyOnly(clip) {
+    const tracks = clip.tracks.filter(track => /(spine|chest|neck|head|shoulder|clavicle|arm|hand|finger)/i.test(track.name));
+    return tracks.length ? new THREE.AnimationClip(clip.name + "__upper", clip.duration, tracks) : clip;
+  }
+
+  function transitionLayer(entry, layerName, role, options = {}) {
+    const layer = entry.layers[layerName];
+    if (!role) {
+      if (layer && layer.action) layer.action.fadeOut(0.12);
+      entry.layers[layerName] = null;
+      return;
+    }
+    const sourceClip = findClip(entry, role);
+    if (!sourceClip) return;
+    const clip = layerName === "attack" ? upperBodyOnly(sourceClip) : sourceClip;
+    if (layer && layer.name === clip.name && !options.restart) return;
     const next = entry.mixer.clipAction(clip);
     next.reset();
-    const oneShot = ["light", "heavy", "kick", "special", "hurt", "death", "fall"].includes(role);
+    next.enabled = true;
+    next.setEffectiveWeight(1);
+    next.setEffectiveTimeScale(1);
+    const oneShot = !!options.oneShot;
     next.setLoop(oneShot ? THREE.LoopOnce : THREE.LoopRepeat, oneShot ? 1 : Infinity);
     next.clampWhenFinished = oneShot;
-    next.fadeIn(0.11).play();
-    if (entry.current && entry.current !== next) entry.current.fadeOut(0.11);
-    entry.current = next;
-    entry.currentName = clip.name;
+    if (options.duration && options.duration > 0) next.setDuration(options.duration);
+    next.fadeIn(0.09).play();
+    if (layer && layer.action && layer.action !== next) layer.action.fadeOut(0.09);
+    entry.layers[layerName] = { name: clip.name, action: next, role };
+  }
+
+  function getBaseRole(player) {
+    if (player.state === "ko") return "death";
+    if (player.state === "hurt" || player.stun > 0) return "hurt";
+    if (player.blocking || player.state === "block") return "block";
+    if (player.state === "dash") return player.dashDirection === player.facing ? "dodgeForward" : "dodgeBack";
+    if (!player.grounded) return player.vy < -80 ? "jump" : "fall";
+    if (player.state === "crouch") return "crouch";
+    if (Math.abs(player.vx) > 24 || player.state === "run") return "run";
+    return "idle";
   }
 
   async function syncFighters(game) {
@@ -228,18 +358,35 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     const height = Math.max(0, (GROUND - player.y) / 80);
     entry.holder.position.set(x, height, index === 0 ? 0.05 : -0.05);
     entry.holder.rotation.y = player.facing >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    const runningLean = player.grounded && Math.abs(player.vx) > 80 ? -Math.sign(player.vx) * 0.035 : 0;
+    const spinLean = player.attack && (player.attack.type === "swordSpin" || player.attack.type === "spinKick")
+      ? Math.sin(player.attack.elapsed * 15) * 0.22 : 0;
+    entry.holder.rotation.z = runningLean + spinLean + (player.state === "hurt" ? -0.12 : 0);
     entry.holder.visible = true;
     shadows[index].position.x = x;
-    shadows[index].material.opacity = Math.max(0.12, 0.34 - height * 0.12);
-    shadows[index].scale.set(1 - Math.min(0.28, height * 0.08), 0.31, 1);
+    shadows[index].material.opacity = Math.max(0.1, 0.34 - height * 0.12);
+    const bodyScale = MODEL_HEIGHTS[player.characterId] || MODEL_HEIGHTS.vanguard;
+    shadows[index].scale.set(0.72 + bodyScale * 0.13 - Math.min(0.2, height * 0.08), 0.31, 1);
 
-    const role = ROLE_BY_STATE(player);
-    const isAttack = ["light", "crouchLight", "heavy", "kick", "special"].includes(role);
-    const restart = role !== lastRoles[index] || (isAttack && player.attack !== lastAttack[index]);
-    if (restart) {
-      lastRoles[index] = role;
-      lastAttack[index] = player.attack || null;
-      playRole(entry, role, true);
+    const baseRole = getBaseRole(player);
+    const baseOneShot = ["hurt", "death", "dodgeForward", "dodgeBack"].includes(baseRole);
+    const currentBaseRole = entry.layers.base && entry.layers.base.role;
+    transitionLayer(entry, "base", baseRole, {
+      oneShot: baseOneShot,
+      restart: baseOneShot && baseRole !== currentBaseRole
+    });
+
+    if (player.attack) {
+      const restartAttack = entry.attackRef !== player.attack;
+      transitionLayer(entry, "attack", player.attack.type, {
+        oneShot: true,
+        restart: restartAttack,
+        duration: player.attack.data.duration
+      });
+      entry.attackRef = player.attack;
+    } else {
+      if (entry.layers.attack) transitionLayer(entry, "attack", null);
+      entry.attackRef = null;
     }
     entry.mixer.update(dt);
   }
