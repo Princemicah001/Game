@@ -1847,6 +1847,10 @@
 
   const backFromSelectionButton = document.getElementById("backFromSelectionButton");
   if (backFromSelectionButton) backFromSelectionButton.addEventListener("click", () => {
+    if (game.mode === "online" && netSearching) {
+      closeOnlineConnection(true);
+      setNetworkStatus("SEARCH CANCELLED", "idle");
+    }
     showMenuPage(game.mode === "cpu" ? "titleScreen" : "multiplayerScreen");
   });
 
