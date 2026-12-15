@@ -92,6 +92,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   const loader = new GLTFLoader();
   const stageGroup = new THREE.Group();
   scene.add(stageGroup);
+  let worldWidth = 16;
   let currentStage = "";
   const stagePalette = {
     forest: { floor: 0x27372d, trim: 0x7d9a62, crystal: 0x8bcf79 },
@@ -172,11 +173,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     const width = Math.max(1, Math.floor(rect.width));
     const height = Math.max(1, Math.floor(rect.height));
     const aspect = width / height;
-    const viewHeight = Math.max(9, 16 / aspect);
-    camera.left = -8;
-    camera.right = 8;
+    worldWidth = Math.max(16, 9 * aspect);
+    const viewHeight = worldWidth / aspect;
+    camera.left = -worldWidth / 2;
+    camera.right = worldWidth / 2;
     camera.top = viewHeight / 2;
     camera.bottom = -viewHeight / 2;
+    stageGroup.scale.x = worldWidth / 16;
     const targetY = viewHeight * 0.3125;
     camera.position.set(0, targetY, 22);
     camera.lookAt(0, targetY, 0);
@@ -355,7 +358,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   function syncPose(player, index, dt) {
     const entry = fighters[index];
     if (!entry) return;
-    const x = (player.x - W / 2) / 80;
+    const x = (player.x - W / 2) * worldWidth / W;
     const height = Math.max(0, (GROUND - player.y) / 80);
     entry.holder.position.set(x, height, index === 0 ? 0.05 : -0.05);
     const facingAngle = player.facing >= 0 ? Math.PI / 2 : -Math.PI / 2;
