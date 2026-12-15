@@ -438,3 +438,22 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
  .mode-choice{min-width:82px}
  .network-status{font-size:8px}
 }
+
+
+/* Combat refinement: evade control and clear touch feedback. */
+.touch-action.touch-dodge{color:#d8e8ff}
+.touch-action.touch-dodge::before{
+  content:"↗";background:none;color:#d8e8ff;
+  font-size:clamp(18px,2.2vw,25px);font-weight:900;
+  text-shadow:0 0 8px rgba(112,170,235,.55)
+}
+@media(pointer:coarse) and (orientation:landscape){
+  .touch-actions{
+    grid-template-columns:repeat(3,clamp(62px,7.6vw,82px));
+    grid-template-rows:repeat(2,clamp(44px,8.6vh,58px))
+  }
+  .touch-action{min-height:44px;min-width:60px}
+  .touch-action:focus-visible,.touch-key:focus-visible{
+    outline:2px solid rgba(233,197,117,.95);outline-offset:2px
+  }
+}
