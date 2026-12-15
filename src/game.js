@@ -522,6 +522,12 @@
     ui.result.hidden = true;
   }
 
+  function showMenuPage(pageId) {
+    document.querySelectorAll(".menu-page").forEach(page => {
+      page.hidden = page.id !== pageId;
+    });
+  }
+
   function prepareRound(roundNumber) {
     game.round = roundNumber;
     game.timer = 99;
@@ -636,9 +642,13 @@
     ui.pickerPanel1.classList.toggle("active", game.activePicker === 1);
     ui.pickerState0.textContent = game.activePicker === 0 ? "SELECTING" : "READY";
     ui.pickerState1.textContent = game.activePicker === 1 ? "SELECTING" : "READY";
-    ui.pickerLabel1.textContent = game.mode === "cpu" ? "CPU OPPONENT" : "PLAYER TWO";
+    ui.pickerLabel1.textContent = game.mode === "cpu" ? "CPU OPPONENT" : game.mode === "online" ? "MATCHMADE RIVAL" : "PLAYER TWO";
+    ui.pickerState1.textContent = game.mode === "online" ? "SERVER ASSIGNED" : game.activePicker === 1 ? "SELECTING" : "READY";
+    ui.pickerPanel1.disabled = game.mode === "online";
     ui.activePickerLabel.textContent = "P" + (game.activePicker + 1);
-    ui.assignmentTarget.textContent = game.activePicker === 0 ? "PLAYER ONE" : (game.mode === "cpu" ? "CPU OPPONENT" : "PLAYER TWO");
+    ui.assignmentTarget.textContent = game.activePicker === 0 ? "PLAYER ONE" : (game.mode === "cpu" ? "CPU OPPONENT" : game.mode === "online" ? "MATCHMADE RIVAL" : "PLAYER TWO");
+    const rosterTarget = document.getElementById("rosterAssignmentTarget");
+    if (rosterTarget) rosterTarget.textContent = ui.assignmentTarget.textContent;
     ui.winsToTake.textContent = String(Math.ceil(game.bestOf / 2));
     document.querySelectorAll("[data-character]").forEach(card => {
       const id = card.dataset.character;
@@ -672,7 +682,14 @@
   function setMode(mode) {
     if (mode !== "online" && game.mode === "online" && game.phase === "menu") leaveOnlineMatch();
     game.mode = mode;
+    if (mode === "online") game.activePicker = 0;
     if (ui.connectionLabel) ui.connectionLabel.innerHTML = "<i></i> " + (mode === "online" ? "ONLINE READY" : mode === "local" ? "LOCAL VERSUS" : "LOCAL COMBAT");
+    const lobbyCopy = document.getElementById("lobbyStatusCopy");
+    if (lobbyCopy) lobbyCopy.textContent = mode === "online"
+      ? "Matchmaking will connect you to another live player."
+      : mode === "local"
+        ? "Two players share the same keyboard and arena."
+        : "Choose a champion and challenge the arena guardian.";
     if (mode === "online") setNetworkStatus("READY TO FIND OPPONENT", "idle");
     else if (ui.networkStatus) setNetworkStatus("OFFLINE", "idle");
     document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
@@ -1804,6 +1821,35 @@
     if (game.phase === "fight" || game.phase === "intro") togglePause();
   });
 
+  const titlePageButton = document.getElementById("singlePlayerButton");
+  if (titlePageButton) titlePageButton.addEventListener("click", () => {
+    setMode("cpu");
+    showMenuPage("selectionScreen");
+  });
+
+  const multiplayerButton = document.getElementById("multiplayerButton");
+  if (multiplayerButton) multiplayerButton.addEventListener("click", () => showMenuPage("multiplayerScreen"));
+
+  const onlineLobbyButton = document.getElementById("onlineLobbyButton");
+  if (onlineLobbyButton) onlineLobbyButton.addEventListener("click", () => {
+    setMode("online");
+    showMenuPage("selectionScreen");
+  });
+
+  const localDuelButton = document.getElementById("localDuelButton");
+  if (localDuelButton) localDuelButton.addEventListener("click", () => {
+    setMode("local");
+    showMenuPage("selectionScreen");
+  });
+
+  const backToTitleButton = document.getElementById("backToTitleButton");
+  if (backToTitleButton) backToTitleButton.addEventListener("click", () => showMenuPage("titleScreen"));
+
+  const backFromSelectionButton = document.getElementById("backFromSelectionButton");
+  if (backFromSelectionButton) backFromSelectionButton.addEventListener("click", () => {
+    showMenuPage(game.mode === "cpu" ? "titleScreen" : "multiplayerScreen");
+  });
+
   document.querySelectorAll("[data-picker]").forEach(button => {
     button.addEventListener("click", () => {
       game.activePicker = Number(button.dataset.picker);
@@ -1856,6 +1902,7 @@
     ui.hud.hidden = true;
     ui.controls.hidden = true;
     updateSelectionUI();
+    showMenuPage("selectionScreen");
     setTouchControls();
   });
   document.getElementById("resultMenuButton").addEventListener("click", () => {
@@ -1867,6 +1914,7 @@
     ui.hud.hidden = true;
     ui.controls.hidden = true;
     updateSelectionUI();
+    showMenuPage("selectionScreen");
     setTouchControls();
   });
 
@@ -1922,6 +1970,7 @@
   setMode("cpu");
   setStage("forest");
   updateSelectionUI();
+  showMenuPage("titleScreen");
   ui.hud.hidden = true;
   ui.menu.hidden = false;
   setTouchControls();
