@@ -301,6 +301,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     return tracks.length ? new THREE.AnimationClip(clip.name + "__upper", clip.duration, tracks) : clip;
   }
 
+  const FULL_BODY_ATTACKS = new Set(["kick", "roundKick", "spinKick", "sweepKick", "flyingKick", "jumpSlash", "swordSpin"]);
+
   function transitionLayer(entry, layerName, role, options = {}) {
     const layer = entry.layers[layerName];
     if (!role) {
@@ -310,7 +312,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     }
     const sourceClip = findClip(entry, role);
     if (!sourceClip) return;
-    const clip = layerName === "attack" ? upperBodyOnly(sourceClip) : sourceClip;
+    const clip = layerName === "attack" && !FULL_BODY_ATTACKS.has(role) ? upperBodyOnly(sourceClip) : sourceClip;
     if (layer && layer.name === clip.name && !options.restart) return;
     const next = entry.mixer.clipAction(clip);
     next.reset();
