@@ -45,7 +45,7 @@ Fighters have distinct rigged 3D character models, embedded melee/movement/react
 | Heavy strike | G |
 | Kick | H |
 | Signature ability | J |
-| Guard | K |
+| Guard / parry | Hold K to guard; tap K to parry |
 | Dodge / evade | L or double-tap a direction |
 
 ### Player 2
@@ -55,9 +55,14 @@ Fighters have distinct rigged 3D character models, embedded melee/movement/react
 | Quick / heavy / kick | Numpad 1 / 2 / 3 (or number row 1 / 2 / 3) |
 | Signature ability | Numpad 0 (or number row 0) |
 | Dodge / evade | Right Shift |
-| Guard | Enter |
+| Guard / parry | Hold Enter to guard; tap Enter to parry |
 
 `Esc` pauses/resumes. `R` restarts the match. Mobile gameplay requests fullscreen and locks to landscape where supported. The touch pad uses the Gilded Night UI pack's normal, hover and pressed button sprites, plus sword and shield icons. Directional and combat controls use pointer capture, larger landscape hit areas and brief attack-input buffering so taps during recovery are not lost. Fighter selection prevents mirror matches in both Arcade and local Versus.
+
+
+### Combat combinations
+
+Movement and attacks can be pressed together. Examples: **W + F** for an aerial punch, **W + G** for a leaping sword strike, **W + H** for a flying kick, **S + F** for a low body shot, **S + H** for a piercing thrust, and **↑ + F** for an uppercut. Heavy and kick inputs chain into different follow-up strikes when timed before the combo window expires. Tap guard just before impact to parry; holding guard reduces incoming damage. Use **L** or **Right Shift** to evade, or double-tap a direction for a dash.
 
 ## Gameplay systems
 
