@@ -797,7 +797,7 @@ button:focus-visible{outline:3px solid #f6cc69;outline-offset:3px}
 .fighter-hud{border:10px solid transparent;border-image-source:var(--gilded-panel);border-image-slice:16 fill;border-image-width:10px;background:linear-gradient(180deg,#f5e8c8,#d9c49a);border-radius:0}
 .match-center{border-image-source:url("../gilded-night-ui-free-starter-1.0.2/frames/panel_night.png");border-image-slice:16 fill;border-image-width:10px;border-radius:0}
 .touch-actions{border:10px solid transparent;border-image-source:var(--gilded-panel);border-image-slice:16 fill;border-image-width:10px;border-radius:0;background:rgba(29,23,17,.75)}
-.touch-key,.touch-action{border:7px solid transparent;border-image-source:var(--gilded-button);border-image-slice:8 fill;border-image-width:7px;background:#e4d1a7;border-radius:0;box-shadow:none}
+.touch-key,.touch-action{border:0 solid transparent;border-left-width:7px;border-right-width:7px;border-image-source:var(--gilded-button);border-image-slice:0 8 fill;border-image-width:0 7px;background:#e4d1a7;border-radius:0;box-shadow:none}
 .touch-action.touch-heavy{background:#bd6648}
 .touch-action.touch-special{background:#6caa7c}
 .touch-action.touch-dodge{background:#6e9eb1}
@@ -953,4 +953,15 @@ button:focus-visible{outline:3px solid #f6cc69;outline-offset:3px}
   .settings-layout{min-height:220px}
   .pause-workspace{min-height:235px}
   .pause-main-panel{min-height:220px}
+}
+
+
+/* The control artwork remains visible on short and narrow touch displays. */
+@media(pointer:coarse) and (orientation:landscape){
+  .touch-controls{gap:6px;padding-left:max(7px,env(safe-area-inset-left));padding-right:max(7px,env(safe-area-inset-right))}
+  .touch-movement{grid-template-rows:repeat(2,clamp(31px,7.2vh,48px));gap:3px}
+  .touch-key{width:clamp(38px,6vw,51px);height:clamp(31px,7.2vh,48px);font-size:13px}
+  .touch-key small{font-size:5px}
+  .touch-actions{grid-template-columns:repeat(3,clamp(43px,6.8vw,58px));grid-template-rows:repeat(2,clamp(38px,7.5vh,52px));gap:3px;padding:4px}
+  .touch-action .gi{width:16px;height:16px}
 }
