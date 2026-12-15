@@ -338,9 +338,12 @@
   let netSearching = false;
 
   function setNetworkStatus(message, state) {
-    if (!ui.networkStatus) return;
-    ui.networkStatus.textContent = message;
-    ui.networkStatus.dataset.state = state || "idle";
+    if (ui.networkStatus) {
+      ui.networkStatus.textContent = message;
+      ui.networkStatus.dataset.state = state || "idle";
+    }
+    const lobbyCopy = document.getElementById("lobbyStatusCopy");
+    if (lobbyCopy && game.mode === "online") lobbyCopy.textContent = message;
   }
 
   function closeOnlineConnection(notify) {
@@ -429,12 +432,15 @@
       } else if (message.type === "cancelled") {
         netSearching = false;
         setNetworkStatus("SEARCH CANCELLED", "idle");
-      } else if (message.type === "opponent-left") {
+          } else if (message.type === "opponent-left") {
         netRemoteInput = emptyInput();
         if (game.phase === "fight" || game.phase === "intro") {
+          game.resumePhase = game.phase;
           game.phase = "paused";
           ui.pause.hidden = false;
           ui.controls.hidden = true;
+          updatePauseSummary();
+          showPauseTab("overview");
         }
         setNetworkStatus("OPPONENT DISCONNECTED", "error");
       }
@@ -1977,7 +1983,11 @@
   });
 
   const multiplayerButton = document.getElementById("multiplayerButton");
-  if (multiplayerButton) multiplayerButton.addEventListener("click", () => showMenuPage("multiplayerScreen"));
+  if (multiplayerButton) multiplayerButton.addEventListener("click", () => {
+    const lobbyCopy = document.getElementById("lobbyStatusCopy");
+    if (lobbyCopy) lobbyCopy.textContent = "Choose online matchmaking or a local two-player duel.";
+    showMenuPage("multiplayerScreen");
+  });
 
   const onlineLobbyButton = document.getElementById("onlineLobbyButton");
   if (onlineLobbyButton) onlineLobbyButton.addEventListener("click", () => {
