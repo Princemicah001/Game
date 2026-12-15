@@ -661,6 +661,7 @@ button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
 
 /* Keep the mode controls on one intentional row on narrow landscape phones. */
 @media(max-width:820px) and (orientation:landscape){
+  #menuScreen.select-screen{grid-template-rows:50px 38px minmax(0,1fr) 90px}
   #menuScreen .select-topline{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:4px}
   #menuScreen .select-kicker{display:none}
   #menuScreen .mode-switch{grid-row:1;justify-self:center;width:100%;gap:4px}
