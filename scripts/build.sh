@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 
+# Fail the deployment early if gameplay, renderer or server JavaScript is malformed.
+echo "Checking Rift Arena source syntax..."
+node --check "$ROOT_DIR/src/game.js"
+node --input-type=module --check < "$ROOT_DIR/src/arena3d.js"
+node --check "$ROOT_DIR/server.js"
+bash -n "$ROOT_DIR/scripts/build.sh"
+
 rm -rf "$DIST_DIR"
 mkdir -p "$DIST_DIR/src"
 
