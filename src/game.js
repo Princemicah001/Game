@@ -1430,12 +1430,13 @@
     player.stateTime += dt;
     player.dashTimer = Math.max(0, player.dashTimer - dt);
     player.dashCooldown = Math.max(0, player.dashCooldown - dt);
-    if (player.state === "dash" && player.dashTimer <= 0) { player.state = "idle"; player.stateTime = 0; }
     player.invulnerable = Math.max(0, player.invulnerable - dt);
     player.hurtFlash = Math.max(0, player.hurtFlash - dt);
     player.comboTimer = Math.max(0, player.comboTimer - dt);
+    player.comboMoveTimer = Math.max(0, player.comboMoveTimer - dt);
     player.freezeTimer = Math.max(0, player.freezeTimer - dt);
     if (player.comboTimer <= 0) player.combo = 0;
+    if (player.comboMoveTimer <= 0) player.comboStep = { light: 0, heavy: 0, kick: 0 };
 
     if (player.poisonTimer > 0) {
       player.poisonTimer = Math.max(0, player.poisonTimer - dt);
@@ -1450,7 +1451,6 @@
 
     const dxToOpponent = opponent.x - player.x;
     player.facing = dxToOpponent >= 0 ? 1 : -1;
-
     if (player.health <= 0 && player.state !== "ko") {
       player.health = 0;
       player.state = "ko";
@@ -1465,89 +1465,105 @@
 
     const justJumped = input.jump && !player.previousInput.jump;
     const attackPressed = action => input[action] && !player.previousInput[action];
-    if (attackPressed("special")) {
-      player.bufferedAttack = "special";
-      player.attackBufferTimer = 0.42;
-    } else if (attackPressed("heavy")) {
-      player.bufferedAttack = "heavy";
-      player.attackBufferTimer = 0.42;
-    } else if (attackPressed("kick")) {
-      player.bufferedAttack = "kick";
-      player.attackBufferTimer = 0.16;
-    } else if (attackPressed("light")) {
-      player.bufferedAttack = input.down && player.grounded ? "crouchLight" : "light";
-      player.attackBufferTimer = 0.42;
+    const requestedAction = ["special", "heavy", "kick", "light"].find(attackPressed);
+    if (requestedAction) {
+      player.bufferedAttack = resolveAttackMove(player, requestedAction, input);
+      player.attackBufferTimer = requestedAction === "special" ? 0.52 : 0.46;
     }
     player.attackBufferTimer = Math.max(0, player.attackBufferTimer - dt);
     if (player.attackBufferTimer <= 0) player.bufferedAttack = null;
-    const canAct = player.stun <= 0 && !player.attack;
-    player.blocking = !!(input.block && canAct && player.grounded);
-    if (player.blocking) {
-      player.vx = approach(player.vx, 0, 1000 * dt);
-      player.state = "block";
+
+    if (player.stun > 0) player.stun = Math.max(0, player.stun - dt);
+    const stunned = player.stun > 0;
+    player.blocking = !!(input.block && !stunned && !player.attack && player.grounded && player.dashTimer <= 0);
+    const dodgePressed = attackPressed("dodge");
+    const canCancelForDodge = !player.attack || player.attack.elapsed >= player.attack.data.duration * 0.62;
+    if (dodgePressed && !stunned && player.dashCooldown <= 0 && canCancelForDodge) {
+      const direction = input.left ? -1 : input.right ? 1 : -player.facing;
+      player.attack = null;
+      player.bufferedAttack = null;
+      player.attackBufferTimer = 0;
+      player.dashDirection = direction;
+      player.state = "dash";
+      player.stateTime = 0;
+      player.dashTimer = 0.22;
+      player.vx = direction * 690 * player.character.speed;
+      player.invulnerable = Math.max(player.invulnerable, 0.17);
+      player.dashCooldown = 0.56;
+      player.blocking = false;
     }
 
-    if (player.stun > 0) {
-      player.stun = Math.max(0, player.stun - dt);
-      if (player.stun <= 0 && player.state === "hurt") {
-        player.state = "idle";
-        player.stateTime = 0;
-      }
-    } else if (!player.attack && !player.blocking && player.dashTimer <= 0) {
-      if (justJumped && player.grounded) {
-        player.vy = -590;
-        player.grounded = false;
-        player.state = "jump";
-        player.stateTime = 0;
-        addParticles(player.x, GROUND - 5, "#d7d5c6", 7, 90);
-      }
+    const canControl = !stunned && !player.blocking && player.dashTimer <= 0;
+    if (justJumped && canControl && player.grounded) {
+      player.vy = -590;
+      player.grounded = false;
+      if (!player.attack) player.state = "jump";
+      player.stateTime = 0;
+      addParticles(player.x, GROUND - 5, "#d7d5c6", 7, 90);
+    }
 
-      const direction = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-      const crouching = input.down && player.grounded && !input.jump;
-      const slow = player.freezeTimer > 0 ? 0.56 : 1;
-      const runSpeed = 315 * player.character.speed * slow;
-      const directionPressed = (input.right && !player.previousInput.right) || (input.left && !player.previousInput.left);
+    const direction = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const crouching = input.down && player.grounded && !input.jump && !player.attack;
+    const slow = player.freezeTimer > 0 ? 0.56 : 1;
+    const runSpeed = 315 * player.character.speed * slow;
+    const directionPressed = (input.right && !player.previousInput.right) || (input.left && !player.previousInput.left);
+
+    if (canControl) {
       if (direction && directionPressed && player.grounded && player.dashCooldown <= 0) {
         const now = game.elapsed;
         if (player.lastTapDirection === direction && now - player.lastTapTime < 0.27) {
-          player.state = "dash";
-          player.stateTime = 0;
-          player.dashTimer = 0.19;
-          player.vx = direction * runSpeed * 2.05;
-          player.invulnerable = Math.max(player.invulnerable, 0.13);
-          player.dashCooldown = 0.62;
-          player.lastTapTime = -1;
+          const canDashCancel = !player.attack || player.attack.elapsed >= player.attack.data.duration * 0.62;
+          if (canDashCancel) {
+            player.attack = null;
+            player.bufferedAttack = null;
+            player.dashDirection = direction;
+            player.state = "dash";
+            player.stateTime = 0;
+            player.dashTimer = 0.2;
+            player.vx = direction * runSpeed * 2.05;
+            player.invulnerable = Math.max(player.invulnerable, 0.15);
+            player.dashCooldown = 0.62;
+            player.lastTapTime = -1;
+          }
         } else {
           player.lastTapDirection = direction;
           player.lastTapTime = now;
         }
       }
+
       if (player.dashTimer <= 0) {
-        if (!player.grounded) {
-          player.vx = approach(player.vx, direction * runSpeed * 0.86, 650 * dt);
-        } else if (crouching) {
-          player.vx = approach(player.vx, direction * runSpeed * 0.28, 850 * dt);
-          player.state = "crouch";
-        } else {
-          player.vx = approach(player.vx, direction * runSpeed, 1500 * dt);
-          player.state = direction !== 0 ? "run" : "idle";
+        const attackMobility = player.attack ? 0.62 : 1;
+        const targetSpeed = direction * runSpeed * (player.grounded ? attackMobility : attackMobility * 0.88);
+        const acceleration = player.attack ? 980 : player.grounded ? 1500 : 680;
+        player.vx = approach(player.vx, targetSpeed, acceleration * dt);
+        if (!player.attack) {
+          if (crouching) player.state = "crouch";
+          else if (player.grounded) player.state = direction !== 0 ? "run" : "idle";
+          else player.state = player.vy < 0 ? "jump" : "fall";
         }
       }
+    } else if (stunned) {
+      player.vx = approach(player.vx, 0, 420 * dt);
+    } else if (player.blocking) {
+      player.vx = approach(player.vx, 0, 1000 * dt);
+    }
 
-      if (player.dashTimer <= 0 && player.bufferedAttack && startAttack(player, player.bufferedAttack)) {
+    if (player.dashTimer > 0) {
+      player.state = "dash";
+      if (player.dashDirection) player.vx = approach(player.vx, player.dashDirection * Math.max(250, Math.abs(player.vx)), 900 * dt);
+    } else if (player.attack && direction === 0 && !stunned) {
+      player.vx = approach(player.vx, 0, 520 * dt);
+    }
+
+    if (!player.attack && !stunned && !player.blocking && player.dashTimer <= 0 && player.bufferedAttack) {
+      if (startAttack(player, player.bufferedAttack)) {
         player.bufferedAttack = null;
         player.attackBufferTimer = 0;
       }
     }
 
-    if (player.attack || player.stun > 0) {
-      const braking = player.stun > 0 ? 420 : 1650;
-      player.vx = approach(player.vx, 0, braking * dt);
-    }
-
     player.x += player.vx * dt;
     player.x = clamp(player.x, 86, W - 86);
-
     player.vy += 1550 * dt;
     player.y += player.vy * dt;
     if (player.y >= GROUND) {
@@ -1555,23 +1571,21 @@
       player.y = GROUND;
       player.vy = 0;
       player.grounded = true;
-      if (player.state === "jump" || player.state === "fall") {
-        player.state = player.stun > 0 ? "hurt" : "idle";
-        player.stateTime = 0;
+      if (!player.attack && !stunned && !player.blocking && player.dashTimer <= 0) {
+        player.state = Math.abs(player.vx) > 24 ? "run" : "idle";
       }
     } else {
       player.grounded = false;
-      if (!player.attack && player.stun <= 0) player.state = player.vy > 0 ? "fall" : "jump";
+      if (!player.attack && !stunned && player.dashTimer <= 0) player.state = player.vy > 0 ? "fall" : "jump";
     }
 
-    if (player.state === "attack" && player.attack) updateAttack(player, opponent, dt);
+    if (player.attack) updateAttack(player, opponent, dt);
 
     player.dustTimer -= dt;
-    if (player.state === "run" && player.grounded && player.dustTimer <= 0) {
+    if ((player.state === "run" || (player.attack && Math.abs(player.vx) > 70)) && player.grounded && player.dustTimer <= 0) {
       addParticles(player.x, GROUND - 5, "rgba(216,213,195,.65)", 2, 34);
       player.dustTimer = 0.16;
     }
-
     player.previousInput = Object.assign({}, input);
   }
 
@@ -1580,7 +1594,7 @@
     const a = game.players[0];
     const b = game.players[1];
     if (Math.abs(a.y - b.y) > 170) return;
-    const minGap = 72;
+    const minGap = (a.character.hurtWidth || 25) + (b.character.hurtWidth || 25) + 20;
     const dx = b.x - a.x;
     const distance = Math.abs(dx);
     if (distance < minGap) {
