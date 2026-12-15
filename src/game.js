@@ -620,6 +620,10 @@
     ui.roundScore.textContent = game.wins[0] + " : " + game.wins[1];
     ui.fighterName1.textContent = a.character.name;
     ui.fighterName2.textContent = b.character.name;
+    const sigil1 = document.getElementById("fighterSigilP1");
+    const sigil2 = document.getElementById("fighterSigilP2");
+    if (sigil1) sigil1.textContent = a.character.name.replace(/[^A-Z]/gi, "").slice(0, 2);
+    if (sigil2) sigil2.textContent = b.character.name.replace(/[^A-Z]/gi, "").slice(0, 2);
     ui.fighterSide1.textContent = "P1 · " + game.wins[0];
     ui.fighterSide2.textContent = (game.mode === "cpu" ? "CPU" : "P2") + " · " + game.wins[1];
   }
