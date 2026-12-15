@@ -46,6 +46,7 @@ Fighters have distinct rigged 3D character models, embedded melee/movement/react
 | Kick | H |
 | Signature ability | J |
 | Guard | K |
+| Dodge / evade | L or double-tap a direction |
 
 ### Player 2
 | Action | Key |
@@ -53,6 +54,7 @@ Fighters have distinct rigged 3D character models, embedded melee/movement/react
 | Move | Arrow keys |
 | Quick / heavy / kick | Numpad 1 / 2 / 3 (or number row 1 / 2 / 3) |
 | Signature ability | Numpad 0 (or number row 0) |
+| Dodge / evade | Right Shift |
 | Guard | Enter |
 
 `Esc` pauses/resumes. `R` restarts the match. Mobile gameplay requests fullscreen and locks to landscape where supported. The touch pad uses the Gilded Night UI pack's normal, hover and pressed button sprites, plus sword and shield icons. Directional and combat controls use pointer capture, larger landscape hit areas and brief attack-input buffering so taps during recovery are not lost. Fighter selection prevents mirror matches in both Arcade and local Versus.
@@ -61,9 +63,9 @@ Fighters have distinct rigged 3D character models, embedded melee/movement/react
 
 - Fixed 60 Hz combat updates, gravity, jumping, crouching, stage bounds and fighter spacing.
 - Online input snapshots are relayed over a persistent WebSocket connection; local input is sampled immediately and remote input is applied as it arrives. This is low-latency relay networking, not a zero-latency or server-authoritative rollback netcode implementation.
-- Rigged 3D fighter models with embedded idle, run, jump, punch, kick, weapon attack, block, hit and death animations; original 2D animation sheets remain the fallback.
+- Rigged 3D fighter models with layered idle, walk, run, jump, punch, kick, sword slash/stab/spin, block, dodge, hit and death animations; character-specific visual scaling and independently tuned hurtboxes; original 2D animation sheets remain the fallback.
 - Foot-pixel alignment for sprite fallback, fixed ground coordinates, AABB attack/hurt boxes, attack startup/active/recovery windows, damage, guard mitigation, hit-stun, launch, knockback and combo input buffering.
-- Double-tap directional dash, crouching low body shot, and distinct attack sheets for the Goblin and Skeleton fallback sprites.
+- Double-tap directional dash, a dedicated dodge/evade input, movement during attacks, buffered aerial attacks, directional sword variants, chained punch/kick strings and distinct monster attack sheets for the 2D fallback.
 - Character-specific special attacks, projectile movement, poison damage over time, slow effects, healing and meter drain.
 - CPU spacing, approach, guard decisions, punish windows, low attacks, special usage, retreat behaviour, reaction times and difficulty profiles.
 - 99-second rounds, round wins, best-of-three/five match completion, side switching, pause, rematch, hit-stop, impact particles and screen shake.
