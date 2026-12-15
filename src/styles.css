@@ -965,3 +965,24 @@ button:focus-visible{outline:3px solid #f6cc69;outline-offset:3px}
   .touch-actions{grid-template-columns:repeat(3,clamp(43px,6.8vw,58px));grid-template-rows:repeat(2,clamp(38px,7.5vh,52px));gap:3px;padding:4px}
   .touch-action .gi{width:16px;height:16px}
 }
+
+
+/* Use the supplied pixel-art symbols and dividers, not only generic web icon masks. */
+.gi-sword{-webkit-mask-image:var(--gilded-sword);mask-image:var(--gilded-sword)}
+.gi-shield{-webkit-mask-image:var(--gilded-shield);mask-image:var(--gilded-shield)}
+.title-rule i{
+  height:8px;
+  background-image:var(--gilded-divider);
+  background-size:100% 100%;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.back-button{
+  border:0 solid transparent;
+  border-left-width:8px;border-right-width:8px;
+  border-image-source:var(--ui-secondary);
+  border-image-slice:6 8 fill;
+  border-image-width:6px 8px;
+  border-image-repeat:stretch;
+  background:linear-gradient(180deg,#71664e,#443a2b);
+}
