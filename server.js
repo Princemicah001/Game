@@ -125,7 +125,7 @@ wss.on("connection", ws => {
       const seat = ws.clientSeat;
       const peer = room.clients[1 - seat];
       const input = {};
-      for (const key of ["left","right","up","down","jump","light","heavy","kick","special","block"]) {
+      for (const key of ["left","right","up","down","jump","light","heavy","kick","special","block","dodge"]) {
         input[key] = !!(msg.input && msg.input[key]);
       }
       send(peer.ws, { type: "input", seat, seq: Number(msg.seq) || 0, input });
