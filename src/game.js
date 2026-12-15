@@ -1445,6 +1445,14 @@
     return ai;
   }
 
+  function primeDefense(player, input, dt) {
+    player.parryTimer = Math.max(0, player.parryTimer - dt);
+    const canGuard = player.state !== "ko" && player.stun <= 0 && !player.attack && player.grounded && player.dashTimer <= 0;
+    const blockPressed = input.block && !player.previousInput.block;
+    if (canGuard && blockPressed) player.parryTimer = 0.16;
+    player.blocking = !!(input.block && canGuard);
+  }
+
   function updatePlayer(player, opponent, input, dt) {
     player.stateTime += dt;
     player.dashTimer = Math.max(0, player.dashTimer - dt);
@@ -1483,7 +1491,6 @@
     if (player.state === "ko") return;
 
     const justJumped = input.jump && !player.previousInput.jump;
-    player.parryTimer = Math.max(0, player.parryTimer - dt);
     const attackPressed = action => input[action] && !player.previousInput[action];
     const requestedAction = ["special", "heavy", "kick", "light"].find(attackPressed);
     if (requestedAction) {
@@ -1501,8 +1508,6 @@
       }
     }
     const stunned = player.stun > 0;
-    const blockPressed = input.block && !player.previousInput.block;
-    if (blockPressed && !stunned && !player.attack && player.grounded) player.parryTimer = 0.16;
     player.blocking = !!(input.block && !stunned && !player.attack && player.grounded && player.dashTimer <= 0);
     const dodgePressed = attackPressed("dodge");
     const canCancelForDodge = !player.attack || player.attack.elapsed >= player.attack.data.duration * 0.62;
@@ -1742,6 +1747,8 @@
       p2Input = readInput(1);
     }
 
+    primeDefense(game.players[0], p1Input, dt);
+    primeDefense(game.players[1], p2Input, dt);
     updatePlayer(game.players[0], game.players[1], p1Input, dt);
     updatePlayer(game.players[1], game.players[0], p2Input, dt);
     resolveBodyCollision();
