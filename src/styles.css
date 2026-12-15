@@ -532,8 +532,8 @@ button:focus-visible{outline:3px solid #f6cc69;outline-offset:3px}
 .start-button{
   border:7px solid transparent;
   border-image-source:url("../pixelartvfx-dark-fantasy-ui-kit-cc0/buttons/ui-btn-confirm.png");
-  border-image-slice:8 fill;
-  border-image-width:7px;
+  border-image-slice:6 8 fill;
+  border-image-width:7px 9px;
   border-image-repeat:stretch;
   background:linear-gradient(180deg,#80ba9a,#4f9b71 50%,#2f7954);
 }
