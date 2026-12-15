@@ -86,7 +86,7 @@ Movement and attacks can be pressed together. Examples: **W + F** for an aerial 
 - `gilded-night-ui-free-starter-1.0.2` — touch-control button states and sword/shield action icons.
 - `Free Pixel Effects Pack` — animated weapon-impact, arcane-hit and freezing VFX.
 
-The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published. The live interface uses the supplied PixelArtVFX dark-fantasy sprites with their documented 9-slice margins. Normal, hover, selected, pressed, attack and confirm states have distinct contrast.
+The Render build copies only the runtime source and selected character, environment and UI assets into `dist/`. The rest of the asset library remains in the repository and is not needlessly published. The RPG interface includes a three-zone title screen, multiplayer gate, four-champion codex, audio/settings and controls pages, fighter selection, match HUD, pause workspace and result screen. Panels, buttons, health bars, slots and HUD plates use the supplied PixelArtVFX and Gilded Night sprite packs with 9-slice scaling; the interface is connected to the real roster, stages, matchmaking, match state and audio controls.
 
 ## Deploy to Render
 
