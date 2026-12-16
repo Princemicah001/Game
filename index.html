@@ -44,10 +44,12 @@
               <span class="seal-letter" id="fighterSigilP1" hidden>TV</span>
             </div>
             <div class="match-center">
-              <span class="round-label" id="roundLabel">ROUND 1</span>
-              <strong id="roundTimer">99</strong>
-              <span class="round-sub" id="roundSub">BEST OF 3</span>
-              <div class="round-score" id="roundScore">0 : 0</div>
+              <div class="match-meta-pill">
+                <span class="round-label" id="roundLabel">ROUND 1</span>
+                <strong id="roundTimer">99</strong>
+                <span class="round-sub" id="roundSub">BEST OF 3</span>
+                <span class="round-score" id="roundScore">0 : 0</span>
+              </div>
               <button class="sage-btn pause-center-btn" id="pauseHudButton" type="button">PAUSE</button>
             </div>
             <div class="portrait-bar p2">
@@ -105,41 +107,37 @@
           </section>
 
                     <section class="menu-page multiplayer-page" id="multiplayerScreen" hidden>
-            <div class="page-heading">
-              <button class="back-button" id="backToTitleButton" type="button">‹ <span>MAIN MENU</span></button>
-              <div class="page-heading-center"><span class="section-overline">THE RIFT IS NEVER EMPTY</span><h1>ENTER THE <em>ARENA</em></h1></div>
-              <span class="placeholder-tag">LIVE MATCH GATE</span>
-            </div>
-            <div class="lobby-intro">
-              <span class="crest-ribbon"><span class="gi gi-swords"></span> MULTIPLAYER GATE</span>
-              <p>Choose how you will face your next rival.</p>
-            </div>
             <section class="rpg-panel lobby-panel">
-              <div class="rpg-header"><span>AVAILABLE MATCH TYPES</span><span class="gi gi-trophy" style="color:#ffe082"></span></div>
+              <div class="rpg-header">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <button class="header-close" id="backToTitleButton" type="button" aria-label="Back to main menu">‹</button>
+                  <span>MULTIPLAYER</span>
+                </div>
+                <button class="header-close" id="lobbyCloseButton" type="button" aria-label="Close multiplayer">×</button>
+              </div>
               <div class="rpg-body">
                 <div class="lobby-row">
                   <div class="lobby-left"><div class="silhouette-frame"><span class="gi gi-helm"></span></div>
-                    <div class="lobby-meta"><strong>ONLINE ARENA</strong><span>PLAYER SLOT · RANK — · PING —</span></div>
+                    <div class="lobby-meta"><strong>PLAYER_01</strong><span>Rank — · Arena — · — ms latency</span></div>
                   </div>
-                  <div class="lobby-actions"><div class="online-status"><span class="online-dot"></span> MATCHMAKING</div><button class="sage-btn" id="onlineLobbyButton" type="button">FIND RIVAL</button></div>
+                  <div class="lobby-actions"><div class="online-status"><span class="online-dot"></span> ONLINE</div><button class="sage-btn" id="onlineLobbyButton" type="button">FIND RIVAL</button></div>
                 </div>
                 <div class="lobby-row">
-                  <div class="lobby-left"><div class="silhouette-frame"><span class="gi gi-shield"></span></div>
-                    <div class="lobby-meta"><strong>LOCAL VERSUS</strong><span>PLAYER ONE VS PLAYER TWO · SAME DEVICE</span></div>
+                  <div class="lobby-left"><div class="silhouette-frame"><span class="gi gi-wolf"></span></div>
+                    <div class="lobby-meta"><strong>PLAYER_02</strong><span>Rank — · Arena — · — ms latency</span></div>
                   </div>
-                  <div class="lobby-actions"><div class="online-status"><span class="online-dot"></span> READY</div><button class="sage-btn" id="localDuelButton" type="button">SELECT FIGHTERS</button></div>
+                  <div class="lobby-actions"><div class="online-status"><span class="online-dot"></span> LOCAL</div><button class="sage-btn" id="localDuelButton" type="button">LOCAL DUEL</button></div>
                 </div>
                 <div class="lobby-row">
                   <div class="lobby-left"><div class="silhouette-frame"><span class="gi gi-skull"></span></div>
-                    <div class="lobby-meta"><strong>RIVAL DATA</strong><span>PLAYER NAME — · ARENA — · LATENCY —</span></div>
+                    <div class="lobby-meta"><strong>PLAYER_03</strong><span>Rank — · Arena — · — ms latency</span></div>
                   </div>
-                  <span class="placeholder-tag">AWAITING CONNECTION</span>
+                  <div class="online-status"><span class="online-dot"></span> PROFILE PLACEHOLDER</div>
                 </div>
                 <div class="multiplayer-status-card"><i class="status-pip"></i><div><strong>ARENA CONNECTION</strong><small id="lobbyStatusCopy">Online matchmaking is available when you enter the arena.</small></div></div>
                 <div class="multiplayer-party-card"><span class="section-overline">CURRENT LOADOUT</span><strong id="lobbyFighterName">THE VANGUARD</strong><small id="lobbyFighterAbility">RIFT BREAKER</small><b id="lobbyStageName">THE WILDS</b></div>
               </div>
             </section>
-            <div class="page-bottom-row"><span>RIFT ARENA <b>·</b> MULTIPLAYER</span><span>PLAYER IDENTITIES AND RANKINGS ARE PLACEHOLDERS</span></div>
           </section>
 
                     <section class="menu-page leaderboard-page" id="leaderboardScreen" hidden>
