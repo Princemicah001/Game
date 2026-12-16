@@ -16,6 +16,7 @@ mkdir -p "$DIST_DIR/src"
 
 cp "$ROOT_DIR/index.html" "$DIST_DIR/index.html"
 cp "$ROOT_DIR/src/game.js" "$DIST_DIR/src/game.js"
+cp "$ROOT_DIR/src/reference-ui.css" "$DIST_DIR/src/reference-ui.css"
 cp "$ROOT_DIR/src/styles.css" "$DIST_DIR/src/styles.css"
 cp "$ROOT_DIR/src/arena3d.js" "$DIST_DIR/src/arena3d.js"
 
