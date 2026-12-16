@@ -299,3 +299,57 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:25px
   .pause-workspace{grid-template-columns:1fr;max-height:100%;overflow:auto}.pause-nav-panel{min-height:auto}.pause-nav-content{display:grid;grid-template-columns:repeat(4,1fr)}.pause-nav-content .section-overline,.pause-nav-spacer{display:none}.pause-nav-item{justify-content:center;font-size:7px}.pause-main-panel{min-height:260px}
 }
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Final layout tuning for the live Rift Arena roster and preview canvases. */
+.select-player-grid{grid-template-columns:minmax(230px,.85fr) minmax(330px,1.15fr);gap:14px;flex:1;min-height:0}
+.selection-preview-panel{display:flex;flex-direction:column;min-height:0}
+.preview-picker-tabs{display:flex;gap:7px;padding:9px 10px 0}
+.preview-picker-tabs .fighter-panel{display:flex;flex:1;align-items:center;justify-content:space-between;gap:7px;min-height:35px;padding:6px 8px}
+.preview-picker-tabs .picker-label{font:8px Silkscreen,monospace;color:var(--ink-soft)}
+.preview-picker-tabs .picker-state{font:7px Silkscreen,monospace;color:#8a6a31}
+.selection-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;flex:1;min-height:0}
+.player-preview-card{min-width:0;min-height:0;padding:9px;gap:7px;justify-content:flex-start}
+.large-silhouette-box{position:relative;flex:0 0 auto}
+.large-silhouette-box canvas{display:block;width:100%;height:100%;object-fit:contain}
+.player-preview-copy{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.player-preview-copy h2{margin:0;font:800 clamp(12px,1.4vw,17px)/1.15 Cinzel,Georgia,serif;color:var(--ink)}
+.player-preview-copy>p{margin:0;font-size:10px;line-height:1.25;color:var(--ink-soft)}
+.player-preview-copy .picker-ability{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:6px;background:var(--parchment);border:1px solid var(--border-soft);border-radius:4px}
+.player-preview-copy .picker-ability span{font:7px Silkscreen,monospace;color:#806a43}
+.player-preview-copy .picker-ability strong{font:8px Silkscreen,monospace;color:var(--ink)}
+.player-preview-copy .ability-copy{font-size:9px;line-height:1.25}
+.player-preview-copy .stat-lines{display:grid;grid-template-columns:1fr;gap:4px;width:100%;margin-top:auto}
+.player-preview-copy .stat-lines span{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:6px;font:7px Silkscreen,monospace;text-align:left}
+.player-preview-copy .stat-lines i{display:block;height:7px;background:#b6a17a;border:1px solid var(--border-dark);border-radius:2px;overflow:hidden}
+.player-preview-copy .stat-lines b{display:block;height:100%;background:linear-gradient(90deg,#d6a33c,#3e9e6f)}
+.roster-card.selected-p1{border-color:#d99e2b;box-shadow:inset 0 0 0 1px #d99e2b}
+.roster-card.selected-p2{border-color:#368f99;box-shadow:inset 0 0 0 1px #368f99}
+.roster-card.selected-p1.selected-p2{border-color:#9c68b6;box-shadow:inset 0 0 0 1px #9c68b6}
+.selection-footer{width:100%;margin-top:auto}
+.multiplayer-status-card{display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--parchment-light);border:1.5px solid var(--border-dark);border-radius:5px}
+.multiplayer-status-card strong{display:block;font:8px Silkscreen,monospace}
+.multiplayer-status-card small{display:block;margin-top:3px;font-size:10px;color:var(--ink-soft)}
+.multiplayer-party-card{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 10px;background:#eadbb8;border:1px solid var(--border-soft);border-radius:5px}
+.multiplayer-party-card .section-overline{grid-column:1/-1}
+.multiplayer-party-card strong{font:10px Silkscreen,monospace}
+.multiplayer-party-card small{font-size:10px;color:var(--ink-soft)}
+.multiplayer-party-card b{font:8px Silkscreen,monospace;color:#806a43}
+@media (max-height:520px) and (orientation:landscape){
+  .selection-preview-grid{padding:6px;gap:6px}
+  .player-preview-card{padding:6px;gap:4px}
+  .player-preview-card .large-silhouette-box{height:84px}
+  .player-preview-copy .ability-copy{display:none}
+  .player-preview-copy .stat-lines{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .player-preview-copy .stat-lines span{grid-template-columns:1fr;gap:2px;font-size:6px}
+  .player-preview-copy .stat-lines i{height:5px}
+  .lobby-panel{max-height:none}
+  .lobby-row{min-height:48px;padding:6px 9px}
+}
+@media (max-width:560px){
+  .select-player-grid{grid-template-columns:1fr;flex:none}
+  .selection-preview-grid{min-height:210px}
+  .player-preview-card .large-silhouette-box{height:95px}
+  .player-preview-copy h2{font-size:11px}
+  .player-preview-copy .stat-lines{grid-template-columns:1fr}
+}
