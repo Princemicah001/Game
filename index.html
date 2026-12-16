@@ -378,6 +378,7 @@
       const showPage = id => pages.forEach(page => { page.hidden = page.id !== id; });
       document.getElementById("leaderboardButton")?.addEventListener("click", () => showPage("leaderboardScreen"));
       document.getElementById("backFromLeaderboardButton")?.addEventListener("click", () => showPage("titleScreen"));
+      document.getElementById("lobbyCloseButton")?.addEventListener("click", () => document.getElementById("backToTitleButton")?.click());
       document.getElementById("titleSettingsShortcut")?.addEventListener("click", () => document.getElementById("settingsButton")?.click());
       document.getElementById("pauseHudButton")?.addEventListener("click", () => {
         document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape",bubbles:true}));
