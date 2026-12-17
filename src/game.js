@@ -200,6 +200,58 @@
         heal: 12, drainMeter: 7, colour: "#c4b2e8"
       }
     }
+    azure: {
+      id: "azure", name: "AZURE BLADE", title: "SCARFBOUND SWORDSMAN", role: "SWORD / MOBILITY",
+      description: "A swift swordswoman whose blue scarf marks every turn of her blade.",
+      combatStyle: "sword", hurtHeight: 132, hurtWidth: 24,
+      palette: "#2388ed", frameWidth: 47, frameHeight: 27, scale: 8.4, anchor: 0.8,
+      previewCrop: { x: 0, y: 0, w: 47, h: 27 },
+      health: 96, speed: 1.13, power: 1.02, defense: 0.95,
+      stats: { power: 82, guard: 58, speed: 92 },
+      animations: {
+        idle: "idle", run: "run", jump: "jump", crouch: "relaxed",
+        light: "light", heavy: "heavy", kick: "kick", special: "special",
+        hurt: "hurt", death: "death", block: "block", dash: "dash",
+        fall: "hurt", airAttack: "airAttack"
+      },
+      animationRanges: {
+        run: { startRow: 0, frames: 5 },
+        idle: { startRow: 1, frames: 10 },
+        relaxed: { startRow: 2, frames: 5 },
+        light: { startRow: 3, frames: 10 },
+        heavy: { startRow: 3, frames: 10 },
+        jump: { startRow: 4, frames: 5 },
+        kick: { startRow: 5, frames: 10 },
+        special: { startRow: 6, frames: 10 },
+        airAttack: { startRow: 7, frames: 10 },
+        dash: { startRow: 8, frames: 10 },
+        block: { startRow: 9, frames: 5 },
+        hurt: { startRow: 10, frames: 10 },
+        death: { startRow: 11, frames: 5 }
+      },
+      files: {
+        idle: "assets/characters/azure-atlas.png",
+        run: "assets/characters/azure-atlas.png",
+        jump: "assets/characters/azure-atlas.png",
+        relaxed: "assets/characters/azure-atlas.png",
+        light: "assets/characters/azure-atlas.png",
+        heavy: "assets/characters/azure-atlas.png",
+        kick: "assets/characters/azure-atlas.png",
+        special: "assets/characters/azure-atlas.png",
+        airAttack: "assets/characters/azure-atlas.png",
+        dash: "assets/characters/azure-atlas.png",
+        block: "assets/characters/azure-atlas.png",
+        hurt: "assets/characters/azure-atlas.png",
+        death: "assets/characters/azure-atlas.png"
+      },
+      special: {
+        key: "blue-tempest", label: "BLUE TEMPEST",
+        copy: "A rapid blue-blade combination that punishes opponents caught at close range.",
+        type: "melee", cost: 35, damage: 24, duration: 0.92, startup: 0.22, activeEnd: 0.64,
+        reach: 190, stun: 0.54, knock: 210, lift: 16, meter: 0, colour: "#229dff"
+      }
+    },
+
   };
 
   const STAGE_IMAGES = {
@@ -209,8 +261,12 @@
     glacierClouds: loadImage("Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/Layers/clouds_mg_1.png")
   };
 
+  const imageCache = new Map();
+
   function loadImage(path) {
+    if (imageCache.has(path)) return imageCache.get(path);
     const image = new Image();
+    imageCache.set(path, image);
     image.decoding = "async";
     image.src = path;
     image.ready = false;
@@ -874,7 +930,10 @@
     if (player.state === "hurt") return animationMap.hurt;
     if (player.state === "fall") return animationMap.fall || animationMap.hurt;
     if (player.state === "dash") return animationMap.dash || animationMap.run;
-    if (player.state === "attack" && player.attack) return player.attack.data.spriteAnimation || animationMap.heavy;
+    if (player.state === "attack" && player.attack) {
+      if (!player.grounded && animationMap.airAttack && player.attack.data.spriteAnimation !== animationMap.kick) return animationMap.airAttack;
+      return player.attack.data.spriteAnimation || animationMap.heavy;
+    }
     if (player.state === "block") return animationMap.block || animationMap.idle;
     if (player.state === "crouch") return animationMap.crouch || animationMap.idle;
     if (player.state === "jump") return animationMap.jump || animationMap.run || animationMap.idle;
@@ -882,13 +941,21 @@
     return animationMap.idle;
   }
 
+  function getAnimationRange(character, animation, image) {
+    const cols = Math.max(1, Math.floor(image.naturalWidth / character.frameWidth));
+    const totalRows = Math.max(1, Math.floor(image.naturalHeight / character.frameHeight));
+    const custom = character.animationRanges && character.animationRanges[animation];
+    const startRow = custom ? custom.startRow : 0;
+    const frames = custom ? custom.frames : Math.max(1, cols * (totalRows - startRow));
+    return { cols, startRow, frames: Math.max(1, Math.min(frames, cols * (totalRows - startRow))) };
+  }
+
   function getFrame(player, image, animation) {
     if (!image || !image.ready) return 0;
     const fw = player.character.frameWidth;
     const fh = player.character.frameHeight;
-    const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
-    const rows = Math.max(1, Math.floor(image.naturalHeight / fh));
-    const count = Math.max(1, cols * rows);
+    const range = getAnimationRange(player.character, animation, image);
+    const count = range.frames;
     const fps = animation === player.character.animations.run ? 11 : animation === player.character.animations.idle ? 6 : 8;
     if (player.state === "attack" && player.attack) {
       const progress = clamp(player.attack.elapsed / player.attack.data.duration, 0, 0.999);
@@ -925,15 +992,19 @@
       pctx.fillRect(0, 0, width, height);
       if (!image || !image.ready) continue;
       const fw = character.frameWidth, fh = character.frameHeight;
-      const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
-      const frame = Math.floor(game.elapsed * 5) % cols;
+      const idleAnimation = character.animations.idle || "idle";
+      const range = getAnimationRange(character, idleAnimation, image);
+      const frame = Math.floor(game.elapsed * 5) % range.frames;
+      const sourceFrame = range.startRow * range.cols + frame;
       const crop = character.previewCrop;
       const scale = Math.min((width - 14) / crop.w, (height - 8) / crop.h);
       const dw = crop.w * scale, dh = crop.h * scale;
       const dx = (width - dw) / 2;
       const dy = Math.max(0, height - dh - 2);
+      const sx = (sourceFrame % range.cols) * fw + crop.x;
+      const sy = Math.floor(sourceFrame / range.cols) * fh + crop.y;
       pctx.imageSmoothingEnabled = false;
-      pctx.drawImage(image, frame * fw + crop.x, crop.y, crop.w, crop.h, dx, dy, dw, dh);
+      pctx.drawImage(image, sx, sy, crop.w, crop.h, dx, dy, dw, dh);
     }
   }
 
@@ -1054,7 +1125,7 @@
 
   const footPixelCache = new WeakMap();
 
-  function getFrameFootPixel(image, frame, fw, fh) {
+  function getFrameFootPixel(image, sourceFrame, fw, fh) {
     let cache = footPixelCache.get(image);
     if (!cache) { cache = new Map(); footPixelCache.set(image, cache); }
     if (cache.has(frame)) return cache.get(frame);
@@ -1097,10 +1168,11 @@
       return;
     }
 
-    const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
+    const range = getAnimationRange(player.character, animation, image);
     const frame = getFrame(player, image, animation);
-    const sx = (frame % cols) * fw;
-    const sy = Math.floor(frame / cols) * fh;
+    const sourceFrame = range.startRow * range.cols + frame;
+    const sx = (sourceFrame % range.cols) * fw;
+    const sy = Math.floor(sourceFrame / range.cols) * fh;
 
     ctx.save();
     if (player.hurtFlash > 0) ctx.globalAlpha = player.hurtFlash % 0.07 < 0.035 ? 0.55 : 1;
@@ -1329,7 +1401,13 @@
 
   function buildSpecialData(player) {
     const ability = player.character.special;
-    return { ...ability, animation: player.character.animations.special, projectile: ability.type === "projectile", special: true };
+    return {
+      ...ability,
+      animation: player.character.animations.special,
+      spriteAnimation: player.character.animations.special,
+      projectile: ability.type === "projectile",
+      special: true
+    };
   }
 
   function resolveAttackMove(player, action, input) {

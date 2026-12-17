@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#1a211b">
-  <meta name="description" content="Rift Arena — Champions of the Rift. A fantasy fighting game with rigged 3D champions.">
+  <meta name="description" content="Rift Arena — Champions of the Rift. A 2D pixel-art fighting game with online multiplayer.">
   <title>Rift Arena — Champions of the Rift</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,7 +129,7 @@
                   <div class="lobby-actions"><div class="online-status">OFFLINE</div><button class="sage-btn" id="localDuelButton" type="button">LOCAL DUEL</button></div>
                 </div>
                 <div class="multiplayer-status-card"><i class="status-pip"></i><div><strong>LIVE ARENA STATUS</strong><small id="lobbyStatusCopy">Not connected. Enter matchmaking to find another player. Both players use the same 2D champion sprite system in the live match.</small></div></div>
-                <div class="multiplayer-party-card"><span class="section-overline">MATCH CONFIGURATION</span><strong id="lobbyFighterName">1 VS 1 · REAL-TIME</strong><small id="lobbyFighterAbility">Server-relayed player controls</small><b id="lobbyStageName">3D CHAMPION ROSTER</b></div>
+                <div class="multiplayer-party-card"><span class="section-overline">MATCH CONFIGURATION</span><strong id="lobbyFighterName">1 VS 1 · REAL-TIME</strong><small id="lobbyFighterAbility">Server-relayed player controls</small><b id="lobbyStageName">2D SPRITE ROSTER</b></div>
               </div>
             </section>
           </section>
@@ -168,13 +168,14 @@
           </section>
 
                     <section class="menu-page codex-page" id="codexScreen" hidden>
-            <div class="page-heading"><button class="back-button" id="backFromCodexButton" type="button">← <span>MAIN MENU</span></button><div class="page-heading-center"><span class="section-overline">THE KEEPERS OF THE RIFT</span><h1>CHAMPION <em>CODEX</em></h1></div><span class="codex-count">04 CHAMPIONS</span></div>
+            <div class="page-heading"><button class="back-button" id="backFromCodexButton" type="button">← <span>MAIN MENU</span></button><div class="page-heading-center"><span class="section-overline">THE KEEPERS OF THE RIFT</span><h1>CHAMPION <em>CODEX</em></h1></div><span class="codex-count">05 CHAMPIONS</span></div>
             <div class="codex-layout">
               <div class="codex-roster">
                 <button class="codex-card active" data-codex="vanguard" type="button"><span class="codex-card-number">01</span><canvas width="220" height="180" data-preview="vanguard"></canvas><strong>THE VANGUARD</strong><small>RIFTBOUND SENTINEL</small></button>
                 <button class="codex-card" data-codex="warden" type="button"><span class="codex-card-number">02</span><canvas width="220" height="180" data-preview="warden"></canvas><strong>THE WARDEN</strong><small>FROSTBOUND EXECUTOR</small></button>
                 <button class="codex-card" data-codex="goblin" type="button"><span class="codex-card-number">03</span><canvas width="220" height="180" data-preview="goblin"></canvas><strong>GRIMTOOTH</strong><small>VENOM RAIDER</small></button>
                 <button class="codex-card" data-codex="skeleton" type="button"><span class="codex-card-number">04</span><canvas width="220" height="180" data-preview="skeleton"></canvas><strong>BONEKEEPER</strong><small>SOUL REVENANT</small></button>
+                <button class="codex-card" data-codex="azure" type="button"><span class="codex-card-number">05</span><canvas width="220" height="180" data-preview="azure"></canvas><strong>AZURE BLADE</strong><small>SCARFBOUND SWORDSMAN</small></button>
               </div>
               <aside class="rpg-panel codex-detail">
                 <div class="rpg-header"><span>CHAMPION PROFILE</span><span class="gi gi-crown"></span></div>
@@ -186,7 +187,7 @@
                 </div>
               </aside>
             </div>
-            <div class="page-bottom-row"><span>THE CHAMPIONS OF THE RIFT</span><span>FOUR FIGHTERS · FOUR STYLES</span></div>
+            <div class="page-bottom-row"><span>THE CHAMPIONS OF THE RIFT</span><span>FIVE FIGHTERS · FIVE STYLES</span></div>
           </section>
           <section class="menu-page settings-page" id="settingsScreen" hidden>
             <div class="page-heading"><button class="back-button" id="backFromSettingsButton" type="button">← <span>MAIN MENU</span></button><div class="page-heading-center"><span class="section-overline">TUNE YOUR EXPERIENCE</span><h1>GAME <em>SETTINGS</em></h1></div><span class="codex-count">LOCAL DEVICE</span></div>
@@ -220,12 +221,13 @@
             </div>
             <div class="select-player-grid">
               <section class="rpg-panel roster-panel">
-                <div class="rpg-header roster-heading"><span>SELECT PLAYER</span><span class="roster-counter">04 CHAMPIONS <i>·</i> <b id="assignmentTarget">PLAYER ONE</b></span></div>
+                <div class="rpg-header roster-heading"><span>SELECT PLAYER</span><span class="roster-counter">05 CHAMPIONS <i>·</i> <b id="assignmentTarget">PLAYER ONE</b></span></div>
                 <div class="roster-grid">
                   <button class="roster-card selected-p1" data-character="vanguard" type="button"><span class="roster-number">01</span><canvas width="200" height="150" data-preview="vanguard"></canvas><span class="roster-name">THE VANGUARD</span><span class="roster-role">RIFTBOUND SENTINEL</span><span class="roster-mark" data-marker="vanguard">P1</span></button>
                   <button class="roster-card" data-character="warden" type="button"><span class="roster-number">02</span><canvas width="200" height="150" data-preview="warden"></canvas><span class="roster-name">THE WARDEN</span><span class="roster-role">FROSTBOUND EXECUTOR</span><span class="roster-mark" data-marker="warden"></span></button>
                   <button class="roster-card" data-character="goblin" type="button"><span class="roster-number">03</span><canvas width="200" height="150" data-preview="goblin"></canvas><span class="roster-name">GRIMTOOTH</span><span class="roster-role">VENOM RAIDER</span><span class="roster-mark" data-marker="goblin"></span></button>
                   <button class="roster-card" data-character="skeleton" type="button"><span class="roster-number">04</span><canvas width="200" height="150" data-preview="skeleton"></canvas><span class="roster-name">BONEKEEPER</span><span class="roster-role">SOUL REVENANT</span><span class="roster-mark" data-marker="skeleton"></span></button>
+                  <button class="roster-card" data-character="azure" type="button"><span class="roster-number">05</span><canvas width="200" height="150" data-preview="azure"></canvas><span class="roster-name">AZURE BLADE</span><span class="roster-role">SCARFBOUND SWORDSMAN</span><span class="roster-mark" data-marker="azure"></span></button>
                 </div>
                 <div class="roster-instruction"><span class="keycap">SELECT</span> A CHAMPION FOR <b id="rosterAssignmentTarget">PLAYER ONE</b></div>
               </section>

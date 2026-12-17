@@ -36,7 +36,7 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2048, perMess
 let waiting = null;
 let roomCounter = 0;
 const rooms = new Map();
-const roster = ["vanguard", "warden", "goblin", "skeleton"];
+const roster = ["vanguard", "warden", "goblin", "skeleton", "azure"];
 
 function send(ws, message) {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));

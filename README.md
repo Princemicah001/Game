@@ -28,6 +28,7 @@ Open `http://localhost:8080`. A static host can serve the same files. Use HTTP i
 | The Warden | Defensive control | **Frost Lance** — a ranged bolt that slows movement on impact. |
 | Grimtooth | Rush and mobility | **Venom Rush** — a fast lunge that applies damage over time. |
 | Bonekeeper | Endurance and drain | **Soul Siphon** — a soul projectile that restores the user's health and drains opponent meter. |
+| Azure Blade | Sword and mobility | **Blue Tempest** — a rapid blue-blade combination with close-range knockback. |
 
 Fighters have distinct rigged 3D character models, embedded melee/movement/reaction clips, maximum health, movement speed, damage and defence modifiers. Signature abilities consume Rift meter, earned by landing hits or defending. The original sprite sheets remain available for selection previews and as a fallback if WebGL or model loading is unavailable.
 

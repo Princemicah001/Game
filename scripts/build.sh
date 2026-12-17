@@ -109,6 +109,10 @@ for VERSION in "Monster_Creatures_Fantasy(Version 1.2)" "Monster_Creatures_Fanta
   done
 done
 
+# Azure Blade sprite atlas.
+mkdir -p "$DIST_DIR/assets/characters"
+cp "$ROOT_DIR/assets/characters/azure-atlas.png" "$DIST_DIR/assets/characters/azure-atlas.png"
+
 # Three playable environments.
 FOREST_SOURCE="$ROOT_DIR/Free Pixel Art Forest/Preview/Background.png"
 FOREST_TARGET="$DIST_DIR/Free Pixel Art Forest/Preview"
