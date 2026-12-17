@@ -254,13 +254,6 @@
 
   };
 
-  const STAGE_IMAGES = {
-    forest: loadImage(STAGES.forest.path),
-    glacier: loadImage(STAGES.glacier.path),
-    hills: loadImage(STAGES.hills.path),
-    glacierClouds: loadImage("Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/Layers/clouds_mg_1.png")
-  };
-
   const imageCache = new Map();
 
   function loadImage(path) {
@@ -268,12 +261,19 @@
     const image = new Image();
     imageCache.set(path, image);
     image.decoding = "async";
-    image.src = path;
     image.ready = false;
     image.onload = () => { image.ready = true; };
     image.onerror = () => { image.failed = true; };
+    image.src = path;
     return image;
   }
+
+  const STAGE_IMAGES = {
+    forest: loadImage(STAGES.forest.path),
+    glacier: loadImage(STAGES.glacier.path),
+    hills: loadImage(STAGES.hills.path),
+    glacierClouds: loadImage("Glacial-mountains-parallax-background_vnitti_v3/Glacial-mountains-parallax-background_vnitti/Layers/clouds_mg_1.png")
+  };
 
   const EFFECT_SHEETS = {
     impact: loadImage("Free Pixel Effects Pack/10_weaponhit_spritesheet.png"),
@@ -1128,10 +1128,10 @@
   function getFrameFootPixel(image, sourceFrame, fw, fh) {
     let cache = footPixelCache.get(image);
     if (!cache) { cache = new Map(); footPixelCache.set(image, cache); }
-    if (cache.has(frame)) return cache.get(frame);
+    if (cache.has(sourceFrame)) return cache.get(sourceFrame);
     const cols = Math.max(1, Math.floor(image.naturalWidth / fw));
-    const sx = (frame % cols) * fw;
-    const sy = Math.floor(frame / cols) * fh;
+    const sx = (sourceFrame % cols) * fw;
+    const sy = Math.floor(sourceFrame / cols) * fh;
     let footY = fh - 1;
     try {
       const probe = document.createElement("canvas");
@@ -1147,7 +1147,7 @@
         if (found) { footY = y; break; }
       }
     } catch (_) { footY = fh - 1; }
-    cache.set(frame, footY);
+    cache.set(sourceFrame, footY);
     return footY;
   }
 
@@ -1181,7 +1181,7 @@
       ctx.shadowColor = player.attack.data.colour || player.palette;
       ctx.shadowBlur = 18;
     }
-    const footY = getFrameFootPixel(image, frame, fw, fh);
+    const footY = getFrameFootPixel(image, sourceFrame, fw, fh);
     ctx.translate(player.x, player.y - footY * scale);
     ctx.scale(player.facing, 1);
     ctx.drawImage(image, sx, sy, fw, fh, -dw / 2, 0, dw, dh);
