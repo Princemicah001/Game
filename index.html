@@ -128,7 +128,7 @@
                   </div>
                   <div class="lobby-actions"><div class="online-status">OFFLINE</div><button class="sage-btn" id="localDuelButton" type="button">LOCAL DUEL</button></div>
                 </div>
-                <div class="multiplayer-status-card"><i class="status-pip"></i><div><strong>LIVE ARENA STATUS</strong><small id="lobbyStatusCopy">Not connected. Enter matchmaking to find another player. Both fighters are rendered as 3D champions once the match is ready.</small></div></div>
+                <div class="multiplayer-status-card"><i class="status-pip"></i><div><strong>LIVE ARENA STATUS</strong><small id="lobbyStatusCopy">Not connected. Enter matchmaking to find another player. Both players use the same 2D champion sprite system in the live match.</small></div></div>
                 <div class="multiplayer-party-card"><span class="section-overline">MATCH CONFIGURATION</span><strong id="lobbyFighterName">1 VS 1 · REAL-TIME</strong><small id="lobbyFighterAbility">Server-relayed player controls</small><b id="lobbyStageName">3D CHAMPION ROSTER</b></div>
               </div>
             </section>
@@ -210,11 +210,6 @@
             <header class="selection-topline">
               <button class="back-button" id="backFromSelectionButton" type="button">‹ <span>BACK</span></button>
               <div class="selection-title"><span class="section-overline">CHAMPION SELECT</span><h1>Choose your <em>fighter.</em></h1></div>
-              <div class="mode-switch" id="modeChoices" aria-label="Game mode">
-                <button class="mode-choice active" data-mode="cpu" type="button"><strong>ARCADE</strong><small>VS CPU</small></button>
-                <button class="mode-choice" data-mode="local" type="button"><strong>VERSUS</strong><small>LOCAL 2P</small></button>
-                <button class="mode-choice online-choice" data-mode="online" type="button"><strong>ONLINE</strong><small>LIVE PVP</small></button>
-              </div>
               <div class="network-status" id="networkStatus" role="status">OFFLINE</div>
             </header>
             <div class="selection-settings-row">
@@ -375,10 +370,10 @@
       document.getElementById("lobbyCloseButton")?.addEventListener("click", () => document.getElementById("backToTitleButton")?.click());
       document.getElementById("titleSettingsShortcut")?.addEventListener("click", () => document.getElementById("settingsButton")?.click());
       document.getElementById("pauseHudButton")?.addEventListener("click", () => {
-        document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape",bubbles:true}));
+        document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape",code:"Escape",bubbles:true}));
       });
     })();
   </script>
-  <script type="module" src="src/arena3d.js"></script>
+  <!-- 2D sprite renderer retained as the sole gameplay renderer. -->
 </body>
 </html>
