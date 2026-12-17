@@ -363,3 +363,23 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:25px
  .match-meta-pill strong{font-size:12px}
  .match-meta-pill .round-label,.match-meta-pill .round-sub,.match-meta-pill .round-score{font-size:5px}
 }
+
+/* Final interaction and proportion corrections. */
+[hidden]{display:none!important}
+.mode-stack{max-width:276px}
+.primary-mode-btn{width:100%;min-height:48px;padding:10px 15px}
+.lobby-row .sage-btn{width:auto;min-width:130px;max-width:190px;flex:0 0 auto}
+.lobby-actions{flex:0 0 auto}
+.pause-actions{justify-content:flex-start;flex-wrap:wrap}
+.pause-actions button{flex:0 1 auto;min-width:150px}
+.pause-actions .modal-primary{min-width:180px}
+.start-button{width:auto;min-width:190px;max-width:260px;align-self:flex-end;justify-content:center;gap:12px}
+.codex-select-button{width:auto;min-width:190px;align-self:flex-end}
+@media(max-width:600px){
+  .mode-stack{max-width:250px}
+  .primary-mode-btn{min-height:43px;padding:8px 12px;font-size:11px}
+  .lobby-row .sage-btn{min-width:0;max-width:140px;padding:6px 8px}
+  .pause-actions button{min-width:0}
+  .pause-actions .modal-primary{min-width:140px}
+  .start-button{min-width:170px}
+}
