@@ -67,12 +67,22 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   canvas.setAttribute("aria-hidden", "true");
   shell.appendChild(canvas);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  // Mobile GPUs can lose the WebGL context when MSAA and real-time shadows are
+  // enabled together with two skinned GLB champions. Prefer a stable low-cost path.
+  const coarseDevice = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)
+    || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: !coarseDevice,
+    powerPreference: coarseDevice ? "low-power" : "high-performance",
+    failIfMajorPerformanceCaveat: false
+  });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !coarseDevice;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
@@ -82,7 +92,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   scene.add(new THREE.HemisphereLight(0xd7e6fa, 0x29202a, 2.15));
   const key = new THREE.DirectionalLight(0xffdfbd, 3.1);
   key.position.set(-4, 9, 8);
-  key.castShadow = true;
+  key.castShadow = !coarseDevice;
   key.shadow.mapSize.set(1024, 1024);
   scene.add(key);
   const rim = new THREE.DirectionalLight(0x78a8e3, 1.65);
@@ -184,8 +194,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     camera.position.set(0, targetY, 22);
     camera.lookAt(0, targetY, 0);
     camera.updateProjectionMatrix();
-    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.15 : 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarseDevice ? 1.0 : 1.5));
     renderer.setSize(width, height, false);
   }
   canvas.addEventListener("webglcontextlost", event => {
