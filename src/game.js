@@ -332,15 +332,24 @@
   let netSocket = null;
   let netSeat = 0;
   let netRemoteInput = emptyInput();
+  let netRemoteReceivedAt = 0;
   let netSequence = 0;
   let netStartAt = 0;
   let netLastSend = 0;
   let netSearching = false;
 
   function setNetworkStatus(message, state) {
+    const status = state || "idle";
     if (ui.networkStatus) {
       ui.networkStatus.textContent = message;
-      ui.networkStatus.dataset.state = state || "idle";
+      ui.networkStatus.dataset.state = status;
+    }
+    if (ui.connectionLabel) {
+      const label = status === "connected" ? "LIVE ONLINE MATCH"
+        : status === "searching" ? "FINDING RIVAL"
+        : game.mode === "online" ? "ONLINE READY"
+        : game.mode === "local" ? "LOCAL VERSUS" : "LOCAL COMBAT";
+      ui.connectionLabel.innerHTML = "<i></i> " + label;
     }
     const lobbyCopy = document.getElementById("lobbyStatusCopy");
     if (lobbyCopy && game.mode === "online") lobbyCopy.textContent = message;
@@ -356,6 +365,7 @@
     netSocket = null;
     netSearching = false;
     netRemoteInput = emptyInput();
+    netRemoteReceivedAt = 0;
     netLastSend = 0;
     const start = document.getElementById("startButton");
     if (start) start.querySelector("span").textContent = "ENTER THE ARENA";
@@ -411,6 +421,7 @@
         netSearching = false;
         netSeat = Number(message.seat) === 1 ? 1 : 0;
         netRemoteInput = emptyInput();
+        netRemoteReceivedAt = performance.now();
         netSequence = 0;
         netStartAt = Number(message.startAt) || 0;
         game.mode = "online";
@@ -429,6 +440,7 @@
         requestMobileLandscape();
       } else if (message.type === "input") {
         netRemoteInput = message.input || emptyInput();
+        netRemoteReceivedAt = performance.now();
       } else if (message.type === "cancelled") {
         netSearching = false;
         setNetworkStatus("SEARCH CANCELLED", "idle");
@@ -1912,6 +1924,10 @@
       p2Input = updateAI(dt);
     } else if (game.mode === "online") {
       sendOnlineInput(localInput);
+      // A lost key-up packet must never leave the remote fighter permanently holding a control.
+      if (netRemoteReceivedAt && performance.now() - netRemoteReceivedAt > 600) {
+        netRemoteInput = emptyInput();
+      }
       p1Input = netSeat === 0 ? localInput : netRemoteInput;
       p2Input = netSeat === 1 ? localInput : netRemoteInput;
     } else {
