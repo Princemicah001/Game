@@ -188,6 +188,17 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.15 : 1.5));
     renderer.setSize(width, height, false);
   }
+  canvas.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    active = false;
+    window.RiftArena3DActive = false;
+    console.error("[Rift Arena 3D] WebGL context lost; keeping the 2D fighter fallback visible.");
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    active = false;
+    window.RiftArena3DActive = false;
+    resize();
+  });
   new ResizeObserver(resize).observe(shell);
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("orientationchange", resize, { passive: true });
@@ -260,6 +271,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     const bounds = new THREE.Box3().setFromObject(model);
     const size = new THREE.Vector3();
     bounds.getSize(size);
+    let meshCount = 0;
+    model.traverse(object => { if (object.isMesh && object.geometry) meshCount++; });
+    if (!meshCount || !Number.isFinite(size.y) || size.y <= 0.01) {
+      throw new Error("The 3D champion asset is empty or has invalid dimensions: " + characterId);
+    }
     const targetHeight = MODEL_HEIGHTS[characterId] || MODEL_HEIGHTS.vanguard;
     const scale = targetHeight / Math.max(0.01, size.y);
     model.scale.setScalar(scale);
@@ -352,8 +368,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
       return pending[index];
     });
     await Promise.all(tasks);
-    active = fighters.every(Boolean);
-    window.RiftArena3DActive = active;
+    active = fighters.every(entry => !!entry && !!entry.model);
     fighters.forEach(entry => { if (entry) entry.holder.visible = active; });
   }
 
@@ -427,7 +442,18 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
       syncPose(game.players[0], 0, dt);
       syncPose(game.players[1], 1, dt);
     }
-    renderer.render(scene, camera);
+    try {
+      renderer.render(scene, camera);
+      const context = renderer.getContext();
+      const modelsReady = active && fighters.every(entry =>
+        !!entry && !!entry.model && entry.holder.visible && entry.model.visible
+      );
+      window.RiftArena3DActive = modelsReady && !context.isContextLost();
+    } catch (error) {
+      active = false;
+      window.RiftArena3DActive = false;
+      console.error("[Rift Arena 3D] Render failed; switching to the 2D fighter fallback.", error);
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
