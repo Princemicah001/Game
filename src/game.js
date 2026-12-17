@@ -199,7 +199,7 @@
         speed: 535, stun: 0.42, knock: 145, lift: 0, meter: 0,
         heal: 12, drainMeter: 7, colour: "#c4b2e8"
       }
-    }
+    },
     azure: {
       id: "azure", name: "AZURE BLADE", title: "SCARFBOUND SWORDSMAN", role: "SWORD / MOBILITY",
       description: "A swift swordswoman whose blue scarf marks every turn of her blade.",
